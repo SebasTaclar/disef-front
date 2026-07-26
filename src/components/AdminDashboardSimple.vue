@@ -244,7 +244,7 @@
 
           <!-- Stats Cards -->
           <div class="cat-stats-row">
-            <div class="cat-stat-card">
+            <div class="cat-stat-card cat-stat-card--full">
               <div class="cat-stat-icon yellow">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -3595,7 +3595,7 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 
   .topbar-user .user-info { display: none; }
 
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
 
   .main-content { padding: 16px; }
 
@@ -3607,7 +3607,12 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 
   .products-grid { grid-template-columns: 1fr; }
 
-  .cat-stats-row { grid-template-columns: repeat(2, 1fr); }
+  .cat-stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .cat-stats-row .cat-stat-card--full { grid-column: 1 / -1; }
+  .cat-stat-card { padding: 12px; gap: 10px; border-radius: 10px; }
+  .cat-stat-icon { width: 40px; height: 40px; }
+  .cat-stat-value { font-size: 1.2rem; }
+  .cat-stat-label { font-size: 0.72rem; }
   .cat-toolbar { flex-direction: column; align-items: stretch; }
   .cat-toolbar-left,
   .cat-toolbar-right { flex-wrap: wrap; }
@@ -3617,8 +3622,15 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 }
 
 @media (max-width: 480px) {
-  .stats-row { grid-template-columns: 1fr; }
-  .stat-card { padding: 14px; }
-  .stat-value { font-size: 1.1rem; }
+  .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-card { padding: 10px; gap: 8px; }
+  .stat-value { font-size: 1rem; }
+  .stat-icon { width: 36px; height: 36px; }
+  .cat-stats-row { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cat-stats-row .cat-stat-card--full { grid-column: 1 / -1; }
+  .cat-stat-card { padding: 10px; gap: 8px; border-radius: 10px; }
+  .cat-stat-icon { width: 36px; height: 36px; }
+  .cat-stat-value { font-size: 1.1rem; }
+  .cat-stat-label { font-size: 0.7rem; }
 }
 </style>

@@ -569,6 +569,10 @@ const benefits = [
     min-height: 400px;
   }
 
+  .srv-hero-bg {
+    object-position: center top;
+  }
+
   .srv-cards-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -580,11 +584,13 @@ const benefits = [
 
   .srv-security-images {
     border-radius: 12px 12px 0 0;
-    max-height: 250px;
+    height: 250px;
   }
 
   .srv-security-card {
     border-radius: 0 0 12px 12px;
+    height: auto;
+    padding: 28px 24px;
   }
 
   .srv-benefits-bar {
@@ -604,6 +610,10 @@ const benefits = [
     font-size: 1.4rem;
   }
 
+  .srv-hero-content {
+    padding: 32px 24px;
+  }
+
   .srv-cards-grid {
     grid-template-columns: 1fr;
   }
@@ -611,38 +621,121 @@ const benefits = [
   .srv-products-grid {
     grid-template-columns: repeat(2, 1fr);
     padding: 0 16px;
+    gap: 12px;
   }
 
   .srv-benefits-bar {
     grid-template-columns: repeat(2, 1fr);
     height: auto;
-    padding: 24px 24px;
-    gap: 20px;
+    padding: 24px 20px;
+    gap: 16px;
+  }
+
+  .srv-benefit-title {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .srv-benefit-text {
+    font-size: 11px;
+  }
+
+  .srv-benefits {
+    padding: 32px 0;
   }
 }
 
 @media (max-width: 480px) {
   .srv-hero-left {
-    padding: 32px 16px 0;
+    min-height: 350px;
+  }
+
+  .srv-hero-content {
+    padding: 24px 16px;
   }
 
   .srv-hero-title {
     font-size: 1.2rem;
   }
 
+  .srv-hero-text {
+    font-size: 0.78rem;
+  }
+
+  .srv-logo-d {
+    font-size: 1.6rem;
+  }
+
   .srv-products-grid {
     grid-template-columns: 1fr;
+    padding: 0 16px;
   }
 
   .srv-benefits-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
     height: auto;
-    padding: 20px 16px;
+    padding: 16px;
     border-radius: 16px;
+    gap: 0;
+  }
+
+  .srv-benefit {
+    padding: 10px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .srv-benefit:nth-last-child(-n+3) {
+    border-bottom: none;
+  }
+
+  .srv-benefit-sep {
+    display: none;
+  }
+
+  .srv-benefit-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .srv-benefit-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .srv-benefit-title {
+    font-size: 0.85rem;
+  }
+
+  .srv-benefit-text {
+    font-size: 0.7rem;
   }
 
   .srv-security-inner {
     padding: 0 16px;
+  }
+
+  .srv-security-images {
+    height: 180px;
+  }
+
+  .srv-security-card {
+    padding: 24px 16px;
+  }
+
+  .srv-security-title {
+    font-size: 1rem;
+  }
+
+  .srv-security-text {
+    font-size: 0.8rem;
+  }
+
+  .srv-service-card {
+    padding: 20px 16px;
+  }
+
+  .srv-service-title {
+    font-size: 0.9rem;
   }
 }
 </style>

@@ -326,7 +326,34 @@ function goToCategory(category: CategoryMain) {
 
 @media (max-width: 480px) {
   .categories-main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .category-main-card {
+    padding: 12px;
+  }
+
+  .category-main-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  .category-main-name {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .category-main-desc {
+    font-size: 12px;
+  }
+
+  .category-main-btn {
+    font-size: 12px;
+    gap: 6px;
+    margin-top: 4px;
   }
 }
 

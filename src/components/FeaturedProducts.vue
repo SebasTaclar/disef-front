@@ -644,7 +644,6 @@ function nextSlide() {
 
   .featured-name {
     font-size: 14px;
-    min-height: 36px;
   }
 
   .featured-specs {

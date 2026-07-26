@@ -465,4 +465,63 @@ onBeforeUnmount(() => {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+
+@media (max-width: 600px) {
+  .qv-modal {
+    width: calc(100% - 16px);
+    max-height: 90vh;
+    border-radius: 12px;
+  }
+
+  .qv-body {
+    padding: 16px;
+    gap: 14px;
+    overflow-y: auto;
+    max-height: 85vh;
+  }
+
+  .qv-title {
+    font-size: 1.1rem;
+  }
+
+  .qv-brand,
+  .qv-sku {
+    padding: 3px 8px;
+    font-size: 0.75rem;
+  }
+
+  .qv-brand-label,
+  .qv-sku-label {
+    font-size: 0.65rem;
+  }
+
+  .qv-brand-value,
+  .qv-sku-value {
+    font-size: 0.75rem;
+  }
+
+  .qv-thumbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .qv-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .qv-actions {
+    position: sticky;
+    bottom: 0;
+    background: #0B0B0B;
+    padding: 1px 0 4px;
+    z-index: 5;
+  }
+
+  .qv-add {
+    width: 100%;
+    padding: 14px;
+    font-size: 0.95rem;
+    border-radius: 10px;
+  }
+}
 </style>

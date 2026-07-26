@@ -660,14 +660,20 @@ defineOptions({ name: 'ContactSection' })
     font-size: 12px;
   }
   .contact-trust {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 16px;
   }
   .trust-item {
     align-items: flex-start;
     text-align: left;
-    padding: 8px 0;
+    padding: 10px;
+    background: #fff;
+    border-radius: 8px;
+  }
+  .trust-separator {
+    display: none;
   }
   .contact-map iframe {
     height: 180px;
