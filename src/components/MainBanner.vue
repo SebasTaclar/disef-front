@@ -219,7 +219,7 @@ defineOptions({
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: 
+  background:
     linear-gradient(180deg, rgba(11, 11, 11, 0.1) 0%, rgba(11, 11, 11, 0.25) 100%),
     repeating-linear-gradient(
       -45deg,
@@ -515,12 +515,16 @@ defineOptions({
   }
 
   .hero-actions {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 
   .btn-hero {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     justify-content: center;
+    padding: 12px 16px;
+    font-size: 13px;
   }
 
   .hero-arrow {
@@ -535,7 +539,7 @@ defineOptions({
   .benefits-bar {
     width: calc(100% - 32px);
     margin-top: -40px;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(6, 1fr);
     gap: 0;
     border-radius: 16px;
     padding: 0;
@@ -543,13 +547,58 @@ defineOptions({
   }
 
   .benefit-item {
-    padding: 16px 20px;
-    border-right: none;
+    padding: 10px 12px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .benefit-item:last-child {
+  .benefit-item:nth-child(-n+3) {
+    grid-column: span 2;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 5px 6px;
+    gap: 8px;
+  }
+
+  .benefit-item:nth-child(-n+3) .benefit-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+  }
+
+  .benefit-item:nth-child(-n+3) .benefit-icon i {
+    font-size: 9px;
+  }
+
+  .benefit-item:nth-child(-n+3) .benefit-text {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  .benefit-item:nth-child(n+4) {
+    grid-column: span 3;
     border-bottom: none;
+  }
+
+  .benefit-item:nth-child(3) {
+    border-right: none;
+  }
+
+  .benefit-item:nth-child(5) {
+    border-right: none;
+  }
+
+  .benefit-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .benefit-icon i {
+    font-size: 14px;
+  }
+
+  .benefit-text {
+    font-size: 12px;
   }
 }
 
@@ -575,7 +624,7 @@ defineOptions({
   }
 
   .hero-content {
-    padding-top: 100px;
+    padding-top: 60px;
     padding-bottom: 50px;
     min-height: 420px;
   }
@@ -584,17 +633,39 @@ defineOptions({
     top: 380px;
   }
 
+  .benefits-bar {
+    margin-top: -15px;
+  }
+
   .benefit-item {
-    padding: 14px 16px;
+    padding: 6px 8px;
+  }
+
+  .benefit-item:nth-child(-n+3) {
+    padding: 4px 5px;
+    gap: 6px;
+  }
+
+  .benefit-item:nth-child(-n+3) .benefit-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .benefit-item:nth-child(-n+3) .benefit-icon i {
+    font-size: 8px;
+  }
+
+  .benefit-item:nth-child(-n+3) .benefit-text {
+    font-size: 8px;
   }
 
   .benefit-icon {
-    width: 36px;
-    height: 36px;
+    width: 24px;
+    height: 24px;
   }
 
   .benefit-text {
-    font-size: 13px;
+    font-size: 10px;
   }
 }
 </style>

@@ -72,8 +72,10 @@ import { useRouter } from 'vue-router'
 import { useProducts } from '@/composables/useProducts'
 import { useQuotation } from '@/composables/useQuotation'
 import { useBrands } from '@/composables/useBrands'
+import { useProductQuickView } from '@/composables/useProductQuickView'
 
 const router = useRouter()
+const quickView = useProductQuickView()
 const trackRef = ref<HTMLElement | null>(null)
 const { products: allProducts, loadProducts } = useProducts()
 const { addToQuotation, openDrawer } = useQuotation()
@@ -134,7 +136,10 @@ function goToProducts() {
 }
 
 function goToProduct(product: FeaturedProduct) {
-  router.push(`/producto/${product.slug || product.id}`)
+  const original = allProducts.value.find(p => String(p.id) === String(product.id))
+  if (original) {
+    quickView.open(original)
+  }
 }
 
 function addToQuote(product: FeaturedProduct) {
@@ -639,7 +644,6 @@ function nextSlide() {
 
   .featured-name {
     font-size: 14px;
-    min-height: 36px;
   }
 
   .featured-specs {

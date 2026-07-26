@@ -139,20 +139,44 @@
         </RouterLink>
 
         <div class="nav-actions desktop-only">
-        <form v-if="showHeaderSearch" class="header-search desktop-only" @submit.prevent="openSearch">
-          <button type="button" class="search-category" @click="openSearch">Todas las categorías</button>
-          <input
-            class="search-input"
-            type="search"
-            placeholder="Buscar productos, marcas o categorías..."
-            aria-label="Buscar productos"
-            readonly
-            @focus="openSearch"
-          />
-          <button type="submit" class="search-submit" aria-label="Buscar">
-            <i class="fas fa-search" aria-hidden="true"></i>
+          <form v-if="showHeaderSearch" class="header-search desktop-only" @submit.prevent="openSearch">
+            <button type="button" class="search-category" @click="openSearch">Todas las categorías</button>
+            <input
+              class="search-input"
+              type="search"
+              placeholder="Buscar productos, marcas o categorías..."
+              aria-label="Buscar productos"
+              readonly
+              @focus="openSearch"
+            />
+            <button type="submit" class="search-submit" aria-label="Buscar">
+              <i class="fas fa-search" aria-hidden="true"></i>
+            </button>
+          </form>
+
+          <RouterLink v-if="!isLoggedIn" class="account-chip" to="/login">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <span>
+              <small>Iniciar sesión</small>
+              <strong>Mi cuenta</strong>
+            </span>
+          </RouterLink>
+
+          <RouterLink v-else-if="isAdmin" class="account-chip" to="/admin/products">
+            <i class="fas fa-user-shield" aria-hidden="true"></i>
+            <span>
+              <small>Panel admin</small>
+              <strong>Mi cuenta</strong>
+            </span>
+          </RouterLink>
+
+          <button v-else type="button" class="account-chip" @click="logout">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <span>
+              <small>{{ username || 'Hola' }}</small>
+              <strong>Cerrar sesión</strong>
+            </span>
           </button>
-        </form>
 
           <button type="button" class="cart-summary" @click="toggleDrawer">
             <span class="cart-summary-icon">
@@ -220,10 +244,10 @@
       <div class="mobile-menu-content">
         <div class="mobile-nav-links">
           <RouterLink to="/" class="mobile-link" :class="{ active: isCurrentRoute('/') }" @click="closeMobileMenu">Inicio</RouterLink>
-          <RouterLink to="/productos" class="mobile-link" :class="{ active: isCurrentRoute('/productos') }" @click="closeMobileMenu">
-            Productos <i class="fas fa-chevron-down header-caret" aria-hidden="true"></i>
+          <RouterLink to="/productos" class="mobile-link" :class="{ active: isCurrentRoute('/productos') }" @click.prevent="toggleMobileProducts">
+            Productos <i class="fas fa-chevron-down header-caret" :class="{ 'rotated': mobileProductsOpen }" aria-hidden="true"></i>
           </RouterLink>
-          <div class="mobile-products-list">
+          <div class="mobile-products-list" :class="{ 'open': mobileProductsOpen }">
             <RouterLink to="/productos" class="mobile-category-link" @click="closeMobileMenu">
               Todos los productos
             </RouterLink>
@@ -248,6 +272,9 @@
           <div v-if="isLoggedIn" class="mobile-user-info">
             <i class="fas fa-user"></i>
             <span>{{ username }}</span>
+            <RouterLink v-if="isAdmin" to="/admin/products" class="mobile-admin-btn" @click="closeMobileMenu">
+              <i class="fas fa-user-shield"></i> Panel Admin
+            </RouterLink>
             <button class="mobile-logout-btn" @click="handleMobileLogout">Cerrar sesión</button>
           </div>
           <RouterLink v-else to="/login" class="mobile-login-link" @click="closeMobileMenu">
@@ -260,7 +287,7 @@
     <GlobalSearchOverlay v-model:open="isSearchOpen" />
   </header>
 
-  <main class="main-content" :style="{ paddingTop: showHeader ? (isCategoryPage ? (isScrolled ? '85px' : '117px') : (showUtilityBar ? (isScrolled ? '85px' : '117px') : '85px')) : '0' }">
+  <main class="main-content" :style="{ paddingTop: showHeader ? (isMobile ? '85px' : (isCategoryPage ? (isScrolled ? '85px' : '117px') : (showUtilityBar ? (isScrolled ? '85px' : '117px') : '85px'))) : '0' }">
     <RouterView />
   </main>
 
@@ -290,6 +317,8 @@ import { useCategories } from '@/composables/useCategories'
 const isLoggedIn = ref(false)
 const username = ref('')
 const isMobileMenuOpen = ref(false)
+const isMobile = ref(false)
+const mobileProductsOpen = ref(false)
 const isSearchOpen = ref(false)
 const isScrolled = ref(false)
 const productsDropdownOpen = ref(false)
@@ -322,10 +351,16 @@ const slugify = (value: string): string =>
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
+  if (isMobileMenuOpen.value) mobileProductsOpen.value = false
+}
+
+const toggleMobileProducts = () => {
+  mobileProductsOpen.value = !mobileProductsOpen.value
 }
 
 const closeMobileMenu = () => {
   isMobileMenuOpen.value = false
+  mobileProductsOpen.value = false
 }
 
 const goToMarcas = () => {
@@ -384,14 +419,21 @@ const handleScroll = () => {
   isScrolled.value = window.scrollY > 40
 }
 
+const checkMobile = () => {
+  isMobile.value = window.innerWidth <= 768
+}
+
 onMounted(() => {
   checkAuthStatus()
   window.addEventListener('scroll', handleScroll)
+  window.addEventListener('resize', checkMobile)
   loadCategories()
+  checkMobile()
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', checkMobile)
 })
 
 watch(currentRoute, () => {
@@ -722,6 +764,11 @@ defineOptions({
 .header-caret {
   font-size: 10px;
   transform: translateY(1px);
+  transition: transform 0.3s ease;
+}
+
+.header-caret.rotated {
+  transform: translateY(1px) rotate(180deg);
 }
 
 .nav-link::after {
@@ -800,6 +847,13 @@ defineOptions({
   display: flex;
   flex-direction: column;
   padding-left: 16px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.mobile-products-list.open {
+  max-height: 500px;
 }
 
 .mobile-category-link {
@@ -976,22 +1030,111 @@ defineOptions({
   border-radius: 12px;
 }
 
+.mobile-menu-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-user-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #e2e8f0;
+  font-size: 15px;
+  padding: 15px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.mobile-user-info i {
+  color: #ffc107;
+}
+
+.mobile-logout-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.mobile-logout-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.mobile-login-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 20px;
+  background: rgba(255, 193, 7, 0.1);
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  color: #ffc107;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.mobile-login-link:hover {
+  background: rgba(255, 193, 7, 0.2);
+  border-color: rgba(255, 193, 7, 0.5);
+}
+
+.mobile-admin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.1);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.mobile-admin-btn:hover {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
 @media (max-width: 768px) {
   .utility-bar {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 8px 16px;
-    gap: 6px;
-    height: auto;
+    display: none;
   }
 
-  .utility-right {
-    gap: 10px;
+  .scrolled .utility-bar {
+    display: none;
   }
 
   .header-main {
     height: 85px;
     padding: 12px 16px;
+  }
+
+  .header-main--compact {
+    height: 85px;
+    min-height: 85px;
   }
 
   .desktop-only {
@@ -1028,13 +1171,18 @@ defineOptions({
   }
 
   .header-main {
-    height: 70px;
+    height: 85px;
     padding: 10px 12px;
   }
 
+  .header-main--compact {
+    height: 85px;
+    min-height: 85px;
+  }
+
   .mobile-menu {
-    top: 100px;
-    height: calc(100vh - 100px);
+    top: 85px;
+    height: calc(100vh - 85px);
   }
 
   .search-bar-container {

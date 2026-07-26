@@ -54,26 +54,12 @@
           </div>
         </div>
 
-        <!-- Subcategorías -->
+        <!-- Favoritos -->
         <div class="filter-group">
-          <button class="filter-toggle" @click="toggleFilter('subcategorias')">
-            Subcategorías
-            <i class="fas" :class="openFilters.subcategorias ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
-          </button>
-          <div v-if="openFilters.subcategorias" class="filter-options">
-            <label
-              v-for="sub in visibleSubcategories"
-              :key="sub.name"
-              class="checkbox-item"
-            >
-              <input type="checkbox" :value="sub.name" v-model="selectedSubcategories" />
-              <span class="label-text">{{ sub.name }}</span>
-              <span class="count">({{ sub.count }})</span>
-            </label>
-            <button v-if="availableSubcategories.length > 5" class="ver-mas-btn" @click="showAllSubcategories = !showAllSubcategories">
-              {{ showAllSubcategories ? 'Ver menos' : 'Ver más' }}
-            </button>
-          </div>
+          <label class="checkbox-item">
+            <input type="checkbox" v-model="showOnlyFavorites" />
+            <span class="label-text"><i class="fas fa-heart" style="color:#ef4444;margin-right:6px;"></i>Solo favoritos</span>
+          </label>
         </div>
 
         <button class="clear-btn" type="button" @click="clearFilters">
@@ -113,9 +99,8 @@
               <label class="sort-label" for="sort">Ordenar por:</label>
               <select id="sort" v-model="sortBy" class="sort-select">
                 <option value="featured">Más relevantes</option>
-                <option value="price-asc">Precio: menor a mayor</option>
-                <option value="price-desc">Precio: mayor a menor</option>
                 <option value="name">Nombre A-Z</option>
+                <option value="name-desc">Nombre Z-A</option>
               </select>
             </div>
             <div class="view-toggle">
@@ -144,12 +129,12 @@
         <!-- Products Grid -->
         <div v-else-if="filteredProducts.length > 0" :class="['products-grid', viewMode]">
           <article
-            v-for="p in filteredProducts"
+            v-for="p in paginatedProducts"
             :key="p.id"
             class="product-card"
           >
-            <button class="wishlist-btn" @click.stop>
-              <i class="far fa-heart"></i>
+            <button class="wishlist-btn" :class="{ active: isFavorite(p.id) }" @click.stop="toggleFavorite(p.id)">
+              <i :class="isFavorite(p.id) ? 'fas fa-heart' : 'far fa-heart'"></i>
             </button>
             <div class="card-image">
               <img :src="p.images?.[0] || 'https://placehold.co/400x300/1a1a1a/ffffff?text=Producto'" :alt="p.name" loading="lazy" />
@@ -192,6 +177,34 @@
           </article>
         </div>
 
+        <!-- Pagination -->
+        <div v-if="totalPages > 1" class="pagination">
+          <button
+            class="page-btn"
+            :disabled="currentPage === 1"
+            @click="goToPage(currentPage - 1)"
+          >
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <template v-for="(page, i) in visiblePages" :key="i">
+            <span v-if="page === '...'" class="page-dots">...</span>
+            <button
+              v-else
+              :class="['page-btn', { active: currentPage === page }]"
+              @click="goToPage(page as number)"
+            >
+              {{ page }}
+            </button>
+          </template>
+          <button
+            class="page-btn"
+            :disabled="currentPage === totalPages"
+            @click="goToPage(currentPage + 1)"
+          >
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
         <!-- Empty State -->
         <div v-else class="empty-state">
           <i class="fas fa-box-open"></i>
@@ -219,6 +232,95 @@
         </div>
       </main>
     </div>
+
+    <!-- Mobile Filter Button -->
+    <button class="mobile-filter-btn" @click="showMobileFilters = true">
+      <i class="fas fa-sliders-h"></i>
+      Filtros
+      <span v-if="activeFilterCount > 0" class="filter-badge">{{ activeFilterCount }}</span>
+    </button>
+
+    <!-- Mobile Filter Modal -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showMobileFilters" class="mobile-modal-overlay" @click.self="showMobileFilters = false">
+          <div class="mobile-modal">
+            <div class="mobile-modal-header">
+              <h3>FILTRAR POR</h3>
+              <button class="close-btn" @click="showMobileFilters = false">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+
+            <div class="mobile-modal-body">
+              <!-- Disponibilidad -->
+              <div class="filter-group">
+                <button class="filter-toggle" @click="toggleFilter('disponibilidad')">
+                  Disponibilidad
+                  <i class="fas" :class="openFilters.disponibilidad ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+                <div v-if="openFilters.disponibilidad" class="filter-options">
+                  <label class="checkbox-item">
+                    <input type="checkbox" value="available" v-model="selectedStatus" />
+                    <span class="label-text">Disponible</span>
+                    <span class="count">({{ countByStatus('available') }})</span>
+                  </label>
+                  <label class="checkbox-item">
+                    <input type="checkbox" value="coming-soon" v-model="selectedStatus" />
+                    <span class="label-text">Bajo pedido</span>
+                    <span class="count">({{ countByStatus('coming-soon') }})</span>
+                  </label>
+                  <label class="checkbox-item">
+                    <input type="checkbox" value="out-of-stock" v-model="selectedStatus" />
+                    <span class="label-text">Agotado</span>
+                    <span class="count">({{ countByStatus('out-of-stock') }})</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Marcas -->
+              <div class="filter-group">
+                <button class="filter-toggle" @click="toggleFilter('marcas')">
+                  Marcas
+                  <i class="fas" :class="openFilters.marcas ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+                <div v-if="openFilters.marcas" class="filter-options">
+                  <label
+                    v-for="brand in visibleBrands"
+                    :key="brand.name"
+                    class="checkbox-item"
+                  >
+                    <input type="checkbox" :value="brand.name" v-model="selectedBrands" />
+                    <span class="label-text">{{ brand.name }}</span>
+                    <span class="count">({{ brand.count }})</span>
+                  </label>
+                  <button v-if="availableBrands.length > 5" class="ver-mas-btn" @click="showAllBrands = !showAllBrands">
+                    {{ showAllBrands ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Favoritos -->
+              <div class="filter-group">
+                <label class="checkbox-item">
+                  <input type="checkbox" v-model="showOnlyFavorites" />
+                  <span class="label-text"><i class="fas fa-heart" style="color:#ef4444;margin-right:6px;"></i>Solo favoritos</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="mobile-modal-footer">
+              <button class="clear-btn" @click="clearFilters">
+                <i class="fas fa-times"></i> Limpiar Filtros
+              </button>
+              <button class="apply-btn" @click="showMobileFilters = false">
+                Ver {{ filteredProducts.length }} productos
+              </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -229,6 +331,7 @@ import { useProducts } from '@/composables/useProducts'
 import { useQuotation } from '@/composables/useQuotation'
 import { useProductQuickView } from '@/composables/useProductQuickView'
 import { useBrands } from '@/composables/useBrands'
+import { useFavorites } from '@/composables/useFavorites'
 import type { Product } from '@/types/ProductType'
 
 const props = defineProps<{ slug: string; title?: string }>()
@@ -240,6 +343,7 @@ const { products: allProducts, categories, loadProducts, loadCategories } = useP
 const { addToQuotation, openDrawer } = useQuotation()
 const quickView = useProductQuickView()
 const { brands, loadBrands } = useBrands()
+const { isFavorite, toggleFavorite } = useFavorites()
 
 const getBrandName = (brandId?: number): string | undefined => {
   if (!brandId) return undefined
@@ -252,19 +356,18 @@ const error = ref<string | null>(null)
 const viewMode = ref<'grid' | 'list'>('grid')
 
 const searchTerm = ref('')
-const sortBy = ref<'featured' | 'price-asc' | 'price-desc' | 'name'>('featured')
+const sortBy = ref<'featured' | 'name' | 'name-desc'>('featured')
 const selectedStatus = ref<string[]>([])
 const selectedBrands = ref<string[]>([])
-const selectedSubcategories = ref<string[]>([])
+const showOnlyFavorites = ref(false)
 
 const openFilters = reactive({
   disponibilidad: true,
   marcas: true,
-  subcategorias: true,
 })
 
 const showAllBrands = ref(false)
-const showAllSubcategories = ref(false)
+const showMobileFilters = ref(false)
 
 function toggleFilter(key: keyof typeof openFilters) {
   openFilters[key] = !openFilters[key]
@@ -375,49 +478,42 @@ const visibleBrands = computed(() =>
   showAllBrands.value ? availableBrands.value : availableBrands.value.slice(0, 5)
 )
 
-function extractKeywords(description: string): string[] {
-  if (!description) return []
-  const keywords: string[] = []
-  const patterns = [
-    /guantes?\s+(diel[eé]ctricos?|de\s+seguridad|isolados?|dielectricos?)/gi,
-    /detectores?\s+de\s+tensi[oó]n/gi,
-    /pertigas?\s+telescopicas?/gi,
-    /cascos?\s+(diel[eé]ctricos?|de\s+seguridad|isolados?|dielectricos?)/gi,
-    /kits?\s+de\s+seguridad/gi,
-    /osciloscopios?/gi,
-    /mult[ií]metros?/gi,
-    /pinzas?\s+amperim[eé]tricas?/gi,
-    /mangueras?\s+(diel[eé]ctricas?|dielectricas?)/gi,
-    /tapetes?\s+diel[eé]ctricos?/gi,
-    /escaleras?\s+(diel[eé]ctricas?|aislantes?)/gi,
-  ]
-  patterns.forEach(regex => {
-    const match = description.match(regex)
-    if (match) keywords.push(...match.map(m => m.trim()))
-  })
-  return [...new Set(keywords.map(k => k.charAt(0).toUpperCase() + k.slice(1).toLowerCase()))]
-}
-
-const availableSubcategories = computed(() => {
-  const subMap = new Map<string, number>()
-  baseProductsForCategory.value.forEach(p => {
-    const keywords = extractKeywords(p.name + ' ' + (p.description || ''))
-    keywords.forEach(kw => {
-      subMap.set(kw, (subMap.get(kw) || 0) + 1)
-    })
-  })
-  return Array.from(subMap.entries())
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
-})
-
-const visibleSubcategories = computed(() =>
-  showAllSubcategories.value ? availableSubcategories.value : availableSubcategories.value.slice(0, 5)
-)
-
 function countByStatus(status: string): number {
   return baseProductsForCategory.value.filter(p => p.status === status).length
 }
+
+const currentPage = ref(1)
+const productsPerPage = 16
+
+const totalPages = computed(() => Math.ceil(filteredProducts.value.length / productsPerPage))
+
+const paginatedProducts = computed(() => {
+  const start = (currentPage.value - 1) * productsPerPage
+  return filteredProducts.value.slice(start, start + productsPerPage)
+})
+
+function goToPage(page: number) {
+  currentPage.value = page
+  productsSection.value?.scrollIntoView({ behavior: 'smooth' })
+}
+
+const visiblePages = computed(() => {
+  const total = totalPages.value
+  const current = currentPage.value
+  const pages: (number | string)[] = []
+  if (total <= 5) {
+    for (let i = 1; i <= total; i++) pages.push(i)
+  } else {
+    pages.push(1)
+    if (current > 3) pages.push('...')
+    const start = Math.max(2, current - 1)
+    const end = Math.min(total - 1, current + 1)
+    for (let i = start; i <= end; i++) pages.push(i)
+    if (current < total - 2) pages.push('...')
+    pages.push(total)
+  }
+  return pages
+})
 
 const filteredProducts = computed(() => {
   const q = searchTerm.value.trim().toLowerCase()
@@ -444,18 +540,18 @@ const filteredProducts = computed(() => {
     })
   }
 
-  if (selectedSubcategories.value.length > 0) {
-    list = list.filter(p => {
-      const text = (p.name + ' ' + (p.description || '')).toLowerCase()
-      return selectedSubcategories.value.some(sub => text.includes(sub.toLowerCase()))
-    })
+  if (showOnlyFavorites.value) {
+    list = list.filter(p => isFavorite(p.id))
   }
 
-  if (sortBy.value === 'price-asc') return [...list].sort((a, b) => a.price - b.price)
-  if (sortBy.value === 'price-desc') return [...list].sort((a, b) => b.price - a.price)
   if (sortBy.value === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name))
+  if (sortBy.value === 'name-desc') return [...list].sort((a, b) => b.name.localeCompare(a.name))
 
   return list
+})
+
+watch([selectedStatus, selectedBrands, showOnlyFavorites, sortBy], () => {
+  currentPage.value = 1
 })
 
 function addProductToCart(p: Product) {
@@ -482,12 +578,20 @@ function scrollToProducts() {
   productsSection.value?.scrollIntoView({ behavior: 'smooth' })
 }
 
+const activeFilterCount = computed(() => {
+  let count = 0
+  if (selectedStatus.value.length > 0) count++
+  if (selectedBrands.value.length > 0) count++
+  if (showOnlyFavorites.value) count++
+  return count
+})
+
 function clearFilters() {
   searchTerm.value = ''
   sortBy.value = 'featured'
   selectedStatus.value = []
   selectedBrands.value = []
-  selectedSubcategories.value = []
+  showOnlyFavorites.value = false
 }
 
 onMounted(async () => {
@@ -529,6 +633,10 @@ onMounted(async () => {
   .layout {
     grid-template-columns: 1fr;
     padding: 1rem;
+  }
+
+  .sidebar {
+    display: none;
   }
 }
 
@@ -906,7 +1014,75 @@ onMounted(async () => {
 
 @media (max-width: 600px) {
   .products-grid.grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .card-body {
+    padding: 0.4rem 0.5rem 0.5rem;
+  }
+
+  .card-brand {
+    font-size: 0.6rem !important;
+    padding: 0.1rem 0.3rem;
+    border-radius: 3px;
+    letter-spacing: 0.3px;
+  }
+
+  .card-name {
+    margin: 0.2rem 0 0.1rem;
+    font-size: 0.8rem !important;
+    line-height: 1.15;
+    -webkit-line-clamp: 2;
+  }
+
+  .card-sku {
+    font-size: 0.55rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .card-status {
+    font-size: 0.6rem !important;
+    margin-bottom: 0.4rem;
+  }
+
+  .status-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .card-actions {
+    gap: 0.25rem;
+    flex-direction: row;
+  }
+
+  .btn-details {
+    height: 26px !important;
+    font-size: 0.55rem !important;
+    padding: 0 0.35rem !important;
+    border-radius: 5px;
+  }
+
+  .btn-quote {
+    height: 26px !important;
+    font-size: 0.5rem !important;
+    padding: 0 0.35rem;
+    border-radius: 5px;
+  }
+
+  .wishlist-btn {
+    width: 24px;
+    height: 24px;
+    top: 0.35rem;
+    right: 0.35rem;
+    font-size: 0.65rem;
+  }
+
+  .badge {
+    top: 0.35rem;
+    left: 0.35rem;
+    padding: 0.15rem 0.3rem;
+    font-size: 0.5rem;
   }
 }
 
@@ -1003,6 +1179,11 @@ onMounted(async () => {
 }
 
 .wishlist-btn:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.wishlist-btn.active {
   color: #ef4444;
   border-color: #ef4444;
 }
@@ -1117,6 +1298,59 @@ onMounted(async () => {
   background: #e6ac00;
 }
 
+/* ========== PAGINATION ========== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 2rem;
+  padding: 1rem 0;
+}
+
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  background: white;
+  color: #444;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.page-btn:hover:not(:disabled):not(.active) {
+  background: #f5f5f5;
+  border-color: #ccc;
+}
+
+.page-btn.active {
+  background: #1a1a1a;
+  color: white;
+  border-color: #1a1a1a;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-dots {
+  min-width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 0.85rem;
+}
+
 /* Empty State */
 .empty-state {
   text-align: center;
@@ -1223,5 +1457,158 @@ onMounted(async () => {
 
 .btn-call:hover {
   background: #eee;
+}
+
+/* ========== MOBILE FILTER BUTTON ========== */
+.mobile-filter-btn {
+  display: none;
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 0.75rem 1.5rem;
+  background: #1a1a1a;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  gap: 0.5rem;
+  align-items: center;
+  font-family: inherit;
+}
+
+.filter-badge {
+  background: #ffc107;
+  color: #1a1a1a;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .mobile-filter-btn {
+    display: flex;
+  }
+}
+
+/* ========== MOBILE MODAL ========== */
+.mobile-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mobile-modal {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  max-height: 85vh;
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mobile-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #eee;
+}
+
+.mobile-modal-header h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  letter-spacing: 0.5px;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #f5f5f5;
+  color: #666;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.mobile-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 1.25rem;
+}
+
+.mobile-modal-footer {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid #eee;
+}
+
+.mobile-modal-footer .clear-btn {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.apply-btn {
+  flex: 1;
+  height: 40px;
+  border-radius: 8px;
+  border: none;
+  background: #ffc107;
+  color: #1a1a1a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+
+.apply-btn:hover {
+  background: #e6ac00;
+}
+
+/* Modal Transitions */
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.modal-enter-active .mobile-modal,
+.modal-leave-active .mobile-modal {
+  transition: transform 0.3s ease;
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-from .mobile-modal {
+  transform: translateY(100%);
+}
+
+.modal-leave-to .mobile-modal {
+  transform: translateY(100%);
 }
 </style>

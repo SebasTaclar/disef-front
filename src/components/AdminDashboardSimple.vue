@@ -64,7 +64,7 @@
             <circle cx="11" cy="11" r="8"/>
             <path d="m21 21-4.35-4.35"/>
           </svg>
-          <input type="text" placeholder="Buscar productos, pedidos, clientes..." class="search-input" />
+          <input type="text" v-model="globalSearch" placeholder="Buscar productos, pedidos, clientes..." class="search-input" />
         </div>
 
         <div class="topbar-actions">
@@ -100,18 +100,7 @@
               <h1 class="page-title">Bienvenido, Administrador</h1>
               <p class="page-subtitle">Aqui tienes un resumen general de tu tienda.</p>
             </div>
-            <div class="date-filter">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                <line x1="16" y1="2" x2="16" y2="6"/>
-                <line x1="8" y1="2" x2="8" y2="6"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
-              </svg>
-              <span>7 de mayo, 2025 - 7 de junio, 2025</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </div>
+
           </div>
 
           <!-- Stats Cards -->
@@ -123,179 +112,116 @@
               <div class="stat-content">
                 <span class="stat-label">{{ stat.label }}</span>
                 <span class="stat-value">{{ stat.value }}</span>
-                <span class="stat-change" :class="stat.changeType">
-                  <svg v-if="stat.changeType === 'up'" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="18 15 12 9 6 15"/>
-                  </svg>
-                  <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
-                  {{ stat.change }} vs mes anterior
-                </span>
               </div>
             </div>
           </div>
 
-          <!-- Charts & Recent Orders -->
-          <div class="dashboard-grid">
-            <!-- Sales Chart -->
-            <div class="card chart-card">
-              <div class="card-header">
-                <h3>Ventas</h3>
-                <select class="chart-filter">
-                  <option>Mensual</option>
-                  <option>Semanal</option>
-                </select>
-              </div>
-              <div class="chart-placeholder">
-                <div class="chart-y-axis">
-                  <span>$60M</span>
-                  <span>$45M</span>
-                  <span>$30M</span>
-                  <span>$15M</span>
-                  <span>$0</span>
-                </div>
-                <div class="chart-area">
-                  <svg viewBox="0 0 600 200" class="chart-svg">
-                    <!-- Grid lines -->
-                    <line x1="0" y1="0" x2="600" y2="0" stroke="#E5E7EB" stroke-width="1"/>
-                    <line x1="0" y1="50" x2="600" y2="50" stroke="#E5E7EB" stroke-width="1"/>
-                    <line x1="0" y1="100" x2="600" y2="100" stroke="#E5E7EB" stroke-width="1"/>
-                    <line x1="0" y1="150" x2="600" y2="150" stroke="#E5E7EB" stroke-width="1"/>
-                    <!-- Area fill -->
-                    <path d="M0,180 Q50,170 100,160 T200,120 T300,140 T400,80 T500,60 T600,40 L600,200 L0,200 Z" fill="url(#chartGradient)" opacity="0.3"/>
-                    <!-- Line -->
-                    <path d="M0,180 Q50,170 100,160 T200,120 T300,140 T400,80 T500,60 T600,40" fill="none" stroke="#F4B400" stroke-width="3"/>
-                    <!-- Previous month line -->
-                    <path d="M0,170 Q50,175 100,165 T200,150 T300,130 T400,110 T500,90 T600,80" fill="none" stroke="#E5E7EB" stroke-width="2" stroke-dasharray="6,4"/>
-                    <!-- Dots -->
-                    <circle cx="0" cy="180" r="4" fill="#F4B400"/>
-                    <circle cx="100" cy="160" r="4" fill="#F4B400"/>
-                    <circle cx="200" cy="120" r="4" fill="#F4B400"/>
-                    <circle cx="300" cy="140" r="4" fill="#F4B400"/>
-                    <circle cx="400" cy="80" r="4" fill="#F4B400"/>
-                    <circle cx="500" cy="60" r="4" fill="#F4B400"/>
-                    <circle cx="600" cy="40" r="4" fill="#F4B400"/>
-                    <defs>
-                      <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#F4B400" stop-opacity="0.4"/>
-                        <stop offset="100%" stop-color="#F4B400" stop-opacity="0"/>
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                  <div class="chart-x-axis">
-                    <span>7 May</span>
-                    <span>14 May</span>
-                    <span>21 May</span>
-                    <span>28 May</span>
-                    <span>4 Jun</span>
-                  </div>
-                </div>
-              </div>
-              <div class="chart-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#F4B400"></span> Ventas</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#E5E7EB"></span> Mes anterior</span>
-              </div>
-            </div>
-
-            <!-- Recent Orders -->
+          <!-- Charts Row -->
+          <div class="dashboard-grid" style="margin-bottom: 24px;">
+            <!-- Products by Category -->
             <div class="card">
               <div class="card-header">
-                <h3>Pedidos recientes</h3>
-                <button class="link-btn">Ver todos</button>
+                <h3>Productos por categoría</h3>
               </div>
-              <div class="orders-list">
-                <div v-for="order in recentOrders" :key="order.id" class="order-item">
-                  <div class="order-info">
-                    <span class="order-id">#{{ order.id }}</span>
-                    <span class="order-date">{{ order.date }}</span>
+              <div class="bar-chart">
+                <div v-for="cat in productsByCategory" :key="cat.name" class="bar-row">
+                  <span class="bar-label">{{ cat.name }}</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" :style="{ width: cat.percent + '%' }"></div>
                   </div>
-                  <span :class="['order-status', order.statusClass]">{{ order.status }}</span>
-                  <span class="order-amount">{{ order.amount }}</span>
-                  <button class="order-view" title="Ver detalle">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </button>
+                  <span class="bar-value">{{ cat.count }}</span>
+                </div>
+                <div v-if="productsByCategory.length === 0" class="empty-state-mini">
+                  <span>Sin datos de categorías</span>
                 </div>
               </div>
-              <button class="card-footer-btn">
-                Ver todos los pedidos
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                  <polyline points="12 5 19 12 12 19"/>
-                </svg>
-              </button>
+            </div>
+
+            <!-- Products by Status -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Productos por estado</h3>
+              </div>
+              <div class="status-chart">
+                <div v-for="st in productsByStatus" :key="st.label" class="status-row">
+                  <div class="status-dot" :style="{ background: st.color }"></div>
+                  <span class="status-label">{{ st.label }}</span>
+                  <span class="status-count">{{ st.count }}</span>
+                  <div class="status-bar-track">
+                    <div class="status-bar-fill" :style="{ width: st.percent + '%', background: st.color }"></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+
+          <!-- Second Charts Row -->
+          <div class="dashboard-grid-3" style="margin-bottom: 24px;">
+            <!-- Products by Brand -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Productos por marca</h3>
+              </div>
+              <div class="bar-chart">
+                <div v-for="br in productsByBrand" :key="br.name" class="bar-row">
+                  <span class="bar-label">{{ br.name }}</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" :style="{ width: br.percent + '%' }"></div>
+                  </div>
+                  <span class="bar-value">{{ br.count }}</span>
+                </div>
+                <div v-if="productsByBrand.length === 0" class="empty-state-mini">
+                  <span>Sin datos de marcas</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Products by Price Type -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Productos por precio</h3>
+              </div>
+              <div class="status-chart">
+                <div v-for="pt in productsByPriceType" :key="pt.label" class="status-row">
+                  <div class="status-dot" :style="{ background: pt.color }"></div>
+                  <span class="status-label">{{ pt.label }}</span>
+                  <span class="status-count">{{ pt.count }}</span>
+                  <div class="status-bar-track">
+                    <div class="status-bar-fill" :style="{ width: pt.percent + '%', background: pt.color }"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Featured Products -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Productos destacados</h3>
+              </div>
+              <div class="status-chart">
+                <div v-for="fp in productsByFeatured" :key="fp.label" class="status-row">
+                  <div class="status-dot" :style="{ background: fp.color }"></div>
+                  <span class="status-label">{{ fp.label }}</span>
+                  <span class="status-count">{{ fp.count }}</span>
+                  <div class="status-bar-track">
+                    <div class="status-bar-fill" :style="{ width: fp.percent + '%', background: fp.color }"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Orders -->
+
 
           <!-- Bottom Row -->
           <div class="dashboard-grid-3">
             <!-- Top Selling Products -->
-            <div class="card">
-              <div class="card-header">
-                <h3>Productos más vendidos</h3>
-                <button class="link-btn">Ver todos</button>
-              </div>
-              <div class="products-top-list">
-                <div v-for="item in topProducts" :key="item.name" class="top-product-item">
-                  <div class="top-product-img">
-                    <span>{{ item.emoji }}</span>
-                  </div>
-                  <div class="top-product-info">
-                    <span class="top-product-name">{{ item.name }}</span>
-                    <span class="top-product-sales">Ventas: {{ item.sales }}</span>
-                  </div>
-                  <span class="top-product-price">{{ item.price }}</span>
-                </div>
-              </div>
-            </div>
 
-            <!-- Inventory Alerts -->
-            <div class="card">
-              <div class="card-header">
-                <h3>Alertas de inventario</h3>
-                <button class="link-btn">Ver todas</button>
-              </div>
-              <div class="alerts-list">
-                <div v-for="alert in inventoryAlerts" :key="alert.name" class="alert-item">
-                  <div class="alert-img">
-                    <span>{{ alert.emoji }}</span>
-                  </div>
-                  <div class="alert-info">
-                    <span class="alert-name">{{ alert.name }}</span>
-                    <span class="alert-stock">Stock actual: {{ alert.stock }}</span>
-                  </div>
-                  <span class="alert-badge">Stock bajo</span>
-                </div>
-              </div>
-            </div>
 
-            <!-- Recent Quotations -->
-            <div class="card">
-              <div class="card-header">
-                <h3>Cotizaciones recientes</h3>
-                <button class="link-btn">Ver todas</button>
-              </div>
-              <div class="quotations-list">
-                <div v-for="qt in recentQuotations" :key="qt.id" class="quotation-item">
-                  <div class="quotation-info">
-                    <span class="quotation-id">{{ qt.id }}</span>
-                    <span class="quotation-date">{{ qt.date }}</span>
-                  </div>
-                  <span :class="['quotation-status', qt.statusClass]">{{ qt.status }}</span>
-                  <span class="quotation-amount">{{ qt.amount }}</span>
-                </div>
-              </div>
-              <button class="card-footer-btn">
-                Ver todas las cotizaciones
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                  <polyline points="12 5 19 12 12 19"/>
-                </svg>
-              </button>
-            </div>
+
+
+
           </div>
         </div>
 
@@ -318,7 +244,7 @@
 
           <!-- Stats Cards -->
           <div class="cat-stats-row">
-            <div class="cat-stat-card">
+            <div class="cat-stat-card cat-stat-card--full">
               <div class="cat-stat-icon yellow">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -386,9 +312,7 @@
           <div class="prod-toolbar">
             <div class="prod-toolbar-left">
               <div class="prod-bulk-actions">
-                <select class="prod-bulk-select">
-                  <option>Acciones en lote</option>
-                </select>
+                >
                 <button class="btn btn-primary btn-sm">Aplicar</button>
               </div>
               <select v-model="selectedCategoryFilter" class="prod-filter-select">
@@ -397,14 +321,18 @@
                   {{ category.name }}
                 </option>
               </select>
+              <select v-model.number="selectedBrandFilter" class="prod-filter-select">
+                <option value="">Todas las marcas</option>
+                <option v-for="brand in brands" :key="brand.id" :value="Number(brand.id)">
+                  {{ brand.name }}
+                </option>
+              </select>
               <select v-model="productStatusFilter" class="prod-filter-select">
                 <option value="">Estado: Todos</option>
                 <option value="available">Activo</option>
                 <option value="out-of-stock">Inactivo</option>
                 <option value="coming-soon">Próximamente</option>
               </select>
-            </div>
-            <div class="prod-toolbar-right">
               <div class="search-input-wrapper search-sm">
                 <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"/>
@@ -423,7 +351,7 @@
                   <th class="col-check"><input type="checkbox" /></th>
                   <th class="col-product">Producto</th>
                   <th class="col-category">Categoría</th>
-                  <th class="col-purchase">Tipo de compra</th>
+                  <th class="col-sku">SKU</th>
                   <th class="col-brand">Marca</th>
                   <th class="col-status">Estado</th>
                   <th class="col-featured">Destacado</th>
@@ -448,9 +376,9 @@
                   <td class="col-category">
                     <span class="prod-category-badge">{{ getCategoryName(product.category) }}</span>
                   </td>
-                  <td class="col-purchase">
-                    <span v-if="getPurchaseType(product)" class="prod-purchase-badge">{{ getPurchaseType(product) }}</span>
-                    <span v-else class="prod-purchase-badge prod-purchase-empty">Sin definir</span>
+                  <td class="col-sku">
+                    <span v-if="product.sku" class="prod-sku-text">{{ product.sku }}</span>
+                    <span v-else class="prod-sku-empty">Sin SKU</span>
                   </td>
                   <td class="col-brand">
                     <span class="prod-brand-text">{{ getBrandNameById(product.brandId) }}</span>
@@ -529,7 +457,7 @@
           </div>
 
           <!-- Stats Cards -->
-          <div class="cat-stats-row">
+          <div class="cat-stats-row categories-stats">
             <div class="cat-stat-card">
               <div class="cat-stat-icon yellow">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -589,15 +517,12 @@
           <!-- Toolbar -->
           <div class="cat-toolbar">
             <div class="cat-toolbar-left">
-              <select class="cat-bulk-select">
-                <option>Acciones en lote</option>
-              </select>
-              <button class="btn btn-primary btn-sm">Aplicar</button>
-            </div>
-            <div class="cat-toolbar-right">
               <select class="cat-filter-select">
                 <option>Todas las categorías</option>
+                <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
               </select>
+            </div>
+            <div class="cat-toolbar-right">
               <div class="cat-search">
                 <svg class="cat-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"/>
@@ -605,12 +530,6 @@
                 </svg>
                 <input type="search" v-model="searchCategories" placeholder="Buscar categoría..." class="cat-search-input" />
               </div>
-              <button class="btn btn-outline btn-sm">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
-                </svg>
-                Filtros
-              </button>
             </div>
           </div>
 
@@ -717,7 +636,7 @@
           </div>
 
           <!-- Stats Cards -->
-          <div class="cat-stats-row">
+          <div class="cat-stats-row brands-stats">
             <div class="cat-stat-card">
               <div class="cat-stat-icon yellow">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -748,15 +667,12 @@
           <!-- Toolbar -->
           <div class="cat-toolbar">
             <div class="cat-toolbar-left">
-              <select class="cat-bulk-select">
-                <option>Acciones en lote</option>
-              </select>
-              <button class="btn btn-primary btn-sm">Aplicar</button>
-            </div>
-            <div class="cat-toolbar-right">
               <select class="cat-filter-select">
                 <option>Todas las marcas</option>
+                <option v-for="brand in brands" :key="brand.id" :value="brand.id">{{ brand.name }}</option>
               </select>
+            </div>
+            <div class="cat-toolbar-right">
               <div class="cat-search">
                 <svg class="cat-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"/>
@@ -764,12 +680,6 @@
                 </svg>
                 <input type="search" v-model="searchBrands" placeholder="Buscar marca..." class="cat-search-input" />
               </div>
-              <button class="btn btn-outline btn-sm">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
-                </svg>
-                Filtros
-              </button>
             </div>
           </div>
 
@@ -901,10 +811,6 @@
           <div v-else>
             <div class="sales-stats-row">
               <div class="mini-stat">
-                <span class="mini-stat-label">Ingresos Totales</span>
-                <span class="mini-stat-value">${{ totalRevenue.toLocaleString() }}</span>
-              </div>
-              <div class="mini-stat">
                 <span class="mini-stat-label">Ventas Pendientes</span>
                 <span class="mini-stat-value">{{ pendingSales }}</span>
               </div>
@@ -921,7 +827,6 @@
                     <th>Cliente</th>
                     <th>Productos</th>
                     <th>Cantidad</th>
-                    <th>Total</th>
                     <th>Estado</th>
                     <th>Fecha</th>
                   </tr>
@@ -958,9 +863,6 @@
                     </td>
                     <td>
                       <span class="qty-badge">{{ sale.quantity }}</span>
-                    </td>
-                    <td>
-                      <span class="amount">${{ sale.totalAmount.toLocaleString() }}</span>
                     </td>
                     <td>
                       <span :class="['status-pill', sale.status]">{{ getSaleStatusText(sale.status) }}</span>
@@ -1052,7 +954,7 @@
           <form @submit.prevent="saveProduct">
             <div class="form-group">
               <label>Nombre del Producto *</label>
-              <input v-model="productForm.name" type="text" class="form-input" required placeholder="Ej: iPhone 15 Pro" />
+              <input v-model="productForm.name" type="text" class="form-input" required placeholder="Ej: Pinza volteamperimetrica" />
             </div>
             <div class="form-group">
               <label>Descripción</label>
@@ -1060,7 +962,7 @@
             </div>
             <div class="form-group">
               <label>Marca</label>
-              <select v-model="productForm.brandId" class="form-input" number>
+              <select v-model.number="productForm.brandId" class="form-input">
                 <option :value="undefined">Seleccionar marca</option>
                 <option v-for="brand in brands" :key="brand.id" :value="Number(brand.id)">{{ brand.name }}</option>
               </select>
@@ -1090,6 +992,10 @@
                 <span>⭐ Producto Destacado</span>
               </label>
               <p class="form-help">Marcar para mostrar en la sección de Productos Destacados del inicio</p>
+            </div>
+            <div class="form-group">
+              <label>SKU</label>
+              <input v-model="productForm.sku" type="text" class="form-input" placeholder="Ej: PINZ-001" />
             </div>
             <div class="form-group">
               <label>Tipo de compra</label>
@@ -1143,8 +1049,9 @@
             </div>
             <div class="form-actions">
               <button type="button" class="btn btn-secondary" @click="closeProductForm">Cancelar</button>
-              <button type="submit" class="btn btn-primary" :disabled="!isFormValid">
-                {{ editingProduct ? 'Actualizar Producto' : 'Crear Producto' }}
+              <button type="submit" class="btn btn-primary" :disabled="!isFormValid || savingProduct">
+                <span v-if="savingProduct" class="spinner-inline"></span>
+                {{ savingProduct ? (editingProduct ? 'Actualizando...' : 'Creando...') : (editingProduct ? 'Actualizar Producto' : 'Crear Producto') }}
               </button>
             </div>
           </form>
@@ -1269,6 +1176,7 @@ const router = useRouter()
 const currentSection = ref('dashboard')
 const sidebarOpen = ref(false)
 const showProductForm = ref(false)
+const savingProduct = ref(false)
 const showCategoryForm = ref(false)
 const editingProduct = ref<Product | null>(null)
 const editingCategory = ref<Category | null>(null)
@@ -1276,9 +1184,10 @@ const searchProducts = ref('')
 const searchCategories = ref('')
 const searchSales = ref('')
 const selectedCategoryFilter = ref('')
+const selectedBrandFilter = ref('')
 const productStatusFilter = ref('')
 const productPage = ref(1)
-const productsPerPage = 8
+const productsPerPage = 15
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
@@ -1289,43 +1198,27 @@ const navItems = [
 
 const dashboardStats = computed(() => [
   {
-    label: 'Ventas Totales',
-    value: `$${totalRevenue.value.toLocaleString()}`,
-    change: `${Math.round((totalSalesCount.value / 10) * 100) || 18.5}%`,
-    changeType: 'up',
-    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
-    iconBg: 'linear-gradient(135deg, #F4B400, #FFC107)'
-  },
-  {
     label: 'Productos',
     value: products.value.length.toString(),
-    change: '8.2%',
+    change: `${products.value.filter(p => p.status === 'available').length} activos`,
     changeType: 'up',
     icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
     iconBg: 'linear-gradient(135deg, #F4B400, #FFC107)'
   },
   {
-    label: 'Pedidos',
-    value: totalSalesCount.value.toString(),
-    change: '12.7%',
+    label: 'Categorías',
+    value: categories.value.length.toString(),
+    change: `${categories.value.length} registradas`,
     changeType: 'up',
-    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
     iconBg: 'linear-gradient(135deg, #F4B400, #FFC107)'
   },
   {
-    label: 'Clientes',
-    value: new Set(sales.value.map(s => s.customerEmail)).size.toString() || '1',
-    change: '9.1%',
+    label: 'Marcas',
+    value: brands.value.length.toString(),
+    change: `${brands.value.length} registradas`,
     changeType: 'up',
-    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    iconBg: 'linear-gradient(135deg, #F4B400, #FFC107)'
-  },
-  {
-    label: 'Cotizaciones',
-    value: totalSalesCount.value.toString(),
-    change: '15.4%',
-    changeType: 'up',
-    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg>',
     iconBg: 'linear-gradient(135deg, #F4B400, #FFC107)'
   }
 ])
@@ -1334,31 +1227,96 @@ const recentOrders = computed(() => sales.value.slice(0, 5).map(s => ({
   id: s.id,
   date: formatDate(s.date),
   status: getSaleStatusText(s.status),
-  statusClass: s.status,
-  amount: `$${s.totalAmount.toLocaleString()}`
+  statusClass: s.status
 })))
 
-const topProducts = [
-  { name: 'Guantes Dieléctricos Clase 00', emoji: '🧤', sales: '152', price: '$120.000' },
-  { name: 'Multímetro Fluke 117', emoji: '🔧', sales: '98', price: '$850.000' },
-  { name: 'Casco Dieléctrico Class E', emoji: '⛑️', sales: '76', price: '$45.000' },
-  { name: 'Botas Dieléctricas Dielectric', emoji: '👢', sales: '62', price: '$320.000' }
-]
+const topProducts = computed(() => {
+  const productSales = new Map<string, { name: string; sales: number }>()
+  for (const sale of sales.value) {
+    if (sale.items?.length) {
+      for (const item of sale.items) {
+        const existing = productSales.get(item.productName)
+        if (existing) {
+          existing.sales += item.quantity
+        } else {
+          productSales.set(item.productName, {
+            name: item.productName,
+            sales: item.quantity
+          })
+        }
+      }
+    } else if (sale.productName) {
+      const existing = productSales.get(sale.productName)
+      if (existing) {
+        existing.sales += sale.quantity
+      } else {
+        productSales.set(sale.productName, {
+          name: sale.productName,
+          sales: sale.quantity
+        })
+      }
+    }
+  }
+  return Array.from(productSales.values())
+    .sort((a, b) => b.sales - a.sales)
+    .slice(0, 5)
+    .map(p => ({
+      name: p.name,
+      emoji: '📦',
+      sales: p.sales.toString()
+    }))
+})
 
-const inventoryAlerts = [
-  { name: 'Cable THHN #12', emoji: '🔌', stock: '5 rollos' },
-  { name: 'Breaker Termomagnético 2x20A', emoji: '⚡', stock: '3 unidades' },
-  { name: 'Relé Térmico 9-13A', emoji: '🔌', stock: '2 unidades' },
-  { name: 'Conector Eléctrico Tipo U', emoji: '🔌', stock: '4 unidades' }
-]
+const inventoryAlerts = computed(() => {
+  return products.value
+    .filter(p => p.status === 'out-of-stock' || p.status === 'coming-soon')
+    .slice(0, 5)
+    .map(p => ({
+      name: p.name,
+      emoji: p.status === 'out-of-stock' ? '⚠️' : '🕐',
+      stock: p.status === 'out-of-stock' ? 'Agotado' : 'Próximamente'
+    }))
+})
 
-const recentQuotations = [
-  { id: 'COT-0054', date: '7 Jun, 2025', status: 'Pendiente', statusClass: 'pending', amount: '$3.250.000' },
-  { id: 'COT-0053', date: '6 Jun, 2025', status: 'Pendiente', statusClass: 'pending', amount: '$1.850.000' },
-  { id: 'COT-0052', date: '5 Jun, 2025', status: 'Aprobada', statusClass: 'completed', amount: '$4.500.000' },
-  { id: 'COT-0051', date: '5 Jun, 2025', status: 'Pendiente', statusClass: 'pending', amount: '$950.000' },
-  { id: 'COT-0050', date: '4 Jun, 2025', status: 'Rechazada', statusClass: 'cancelled', amount: '$1.200.000' }
-]
+const productsByCategory = computed(() => {
+  const map = new Map<string, number>()
+  for (const p of products.value) {
+    const catId = p.category || 'Sin categoría'
+    map.set(catId, (map.get(catId) || 0) + 1)
+  }
+  const total = products.value.length || 1
+  const entries = Array.from(map.entries())
+    .map(([catId, count]) => {
+      const cat = categories.value.find(c => c.id === catId)
+      return { name: cat?.name || catId, count, percent: Math.round((count / total) * 100) }
+    })
+    .sort((a, b) => b.count - a.count)
+  return entries
+})
+
+const productsByStatus = computed(() => {
+  const total = products.value.length || 1
+  const available = products.value.filter(p => p.status === 'available').length
+  const outOfStock = products.value.filter(p => p.status === 'out-of-stock').length
+  const comingSoon = products.value.filter(p => p.status === 'coming-soon').length
+  return [
+    { label: 'Disponible', count: available, percent: Math.round((available / total) * 100), color: '#22c55e' },
+    { label: 'Agotado', count: outOfStock, percent: Math.round((outOfStock / total) * 100), color: '#ef4444' },
+    { label: 'Próximamente', count: comingSoon, percent: Math.round((comingSoon / total) * 100), color: '#f59e0b' }
+  ]
+})
+
+const recentQuotations = computed(() => {
+  return sales.value
+    .filter(s => s.status === 'pending')
+    .slice(0, 5)
+    .map(s => ({
+      id: `PED-${String(s.id).padStart(4, '0')}`,
+      date: formatDate(s.date),
+      status: 'Pendiente',
+      statusClass: 'pending'
+    }))
+})
 
 const { products: backendProducts, categories, availableProducts, addProduct, updateProduct, deleteProduct, loadCategories, loadProducts, addCategory, updateCategory, deleteCategory } = useProducts()
 const products = backendProducts
@@ -1399,7 +1357,7 @@ watch(categories, (newCategories) => {
   console.log('Categorías:', newCategories.length)
 }, { deep: true })
 
-watch([selectedCategoryFilter, productStatusFilter, searchProducts], () => {
+watch([selectedCategoryFilter, selectedBrandFilter, productStatusFilter, searchProducts], () => {
   productPage.value = 1
 })
 
@@ -1457,6 +1415,7 @@ const loadPurchases = async () => {
 const productForm = ref({
   name: '',
   description: '',
+  sku: '',
   price: 10000,
   originalPrice: 0,
   images: [''] as string[],
@@ -1480,15 +1439,66 @@ const searchBrands = ref('')
 const brandForm = ref<CreateBrandRequest>({ name: '', description: '' })
 const brandImageUrls = ref<string[]>([''])
 
+const globalSearch = ref('')
+watch(globalSearch, (val) => {
+  searchProducts.value = val
+  searchCategories.value = val
+  searchBrands.value = val
+})
+
+const productsByBrand = computed(() => {
+  const map = new Map<number, number>()
+  for (const p of products.value) {
+    if (p.brandId) {
+      map.set(p.brandId, (map.get(p.brandId) || 0) + 1)
+    }
+  }
+  const total = products.value.length || 1
+  return Array.from(map.entries())
+    .map(([brandId, count]) => {
+      const brand = brands.value.find(b => Number(b.id) === brandId)
+      return { name: brand?.name || `Marca ${brandId}`, count, percent: Math.round((count / total) * 100) }
+    })
+    .sort((a, b) => b.count - a.count)
+})
+
+const productsByPriceType = computed(() => {
+  const total = products.value.length || 1
+  const withDiscount = products.value.filter(p => p.originalPrice && p.originalPrice > p.price).length
+  const normalPrice = total - withDiscount
+  return [
+    { label: 'Con descuento', count: withDiscount, percent: Math.round((withDiscount / total) * 100), color: '#22c55e' },
+    { label: 'Precio normal', count: normalPrice, percent: Math.round((normalPrice / total) * 100), color: '#F4B400' }
+  ]
+})
+
+const productsByFeatured = computed(() => {
+  const total = products.value.length || 1
+  const featured = products.value.filter(p => p.isShowcase || p.isFeatured).length
+  const notFeatured = total - featured
+  return [
+    { label: 'Destacados', count: featured, percent: Math.round((featured / total) * 100), color: '#F4B400' },
+    { label: 'Sin destacar', count: notFeatured, percent: Math.round((notFeatured / total) * 100), color: '#94a3b8' }
+  ]
+})
+
 const availableProductsCount = computed(() => availableProducts.value.length)
-const totalValue = computed(() => sales.value.filter(s => s.status === 'completed').reduce((sum, s) => sum + s.totalAmount, 0))
-const completedSales = computed(() => sales.value.filter(s => s.status === 'completed'))
-const totalRevenue = computed(() => completedSales.value.reduce((sum, s) => sum + s.totalAmount, 0))
 const pendingSales = computed(() => sales.value.filter(s => s.status === 'pending').length)
+
+const dateRangeLabel = computed(() => {
+  const now = new Date()
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1)
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+  const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
+  return `${firstDay.toLocaleDateString('es-CO', opts)} - ${lastDay.toLocaleDateString('es-CO', opts)}`
+})
 const totalSalesCount = computed(() => sales.value.length)
 
 const filteredProducts = computed(() => {
   let baseList = selectedCategoryFilter.value ? products.value.filter(p => p.category === selectedCategoryFilter.value) : products.value
+  if (selectedBrandFilter.value) {
+    baseList = baseList.filter(p => Number(p.brandId) === Number(selectedBrandFilter.value))
+  }
   if (productStatusFilter.value) {
     baseList = baseList.filter(p => p.status === productStatusFilter.value)
   }
@@ -1564,7 +1574,7 @@ const getProductsInCategory = (categoryId: string) => products.value.filter(p =>
 const editProduct = (product: Product) => {
   editingProduct.value = product
   const mappedColors = product.colors ? product.colors.map(c => getPurchaseType({ ...product, colors: [c] })).filter(Boolean) : []
-  productForm.value = { name: product.name, description: product.description, price: product.price, originalPrice: product.originalPrice || 0, images: product.images ? [...product.images] : [''], category: product.category, status: product.status, colors: mappedColors, isShowcase: product.isShowcase || false, brandId: product.brandId || undefined }
+  productForm.value = { name: product.name, description: product.description, sku: (product as any).sku || '', price: product.price, originalPrice: product.originalPrice || 0, images: product.images ? [...product.images] : [''], category: product.category, status: product.status, colors: mappedColors, isShowcase: product.isShowcase || false, brandId: product.brandId || undefined }
   showProductForm.value = true
 }
 
@@ -1634,13 +1644,27 @@ const handlePriceInput = (event: Event, field: 'price' | 'originalPrice') => {
   productForm.value[field] = raw ? parseInt(raw, 10) : 0
 }
 
-const saveProduct = () => {
-  const payload = { ...productForm.value, images: productForm.value.images.map(i => i.trim()).filter(Boolean) }
-  if (editingProduct.value) {
-    if (!confirm(`¿Actualizar producto "${editingProduct.value.name}"?`)) return
-    updateProduct(editingProduct.value.id, payload)
-  } else { addProduct(payload) }
-  closeProductForm()
+const saveProduct = async () => {
+  savingProduct.value = true
+  try {
+    const payload = { ...productForm.value, images: productForm.value.images.map(i => i.trim()).filter(Boolean) }
+    if (editingProduct.value) {
+      if (!confirm(`¿Actualizar producto "${editingProduct.value.name}"?`)) return
+      await updateProduct(editingProduct.value.id, payload)
+    } else {
+      const created = await addProduct(payload)
+      if (created && (payload.brandId || payload.sku)) {
+        const updateData: Record<string, unknown> = {}
+        if (payload.brandId) updateData.brandId = payload.brandId
+        if (payload.sku) updateData.sku = payload.sku
+        await updateProduct(created.id, updateData as any)
+      }
+    }
+    await loadProducts()
+    closeProductForm()
+  } finally {
+    savingProduct.value = false
+  }
 }
 
 const saveCategory = async () => {
@@ -1656,7 +1680,7 @@ const saveCategory = async () => {
 const closeProductForm = () => {
   showProductForm.value = false
   editingProduct.value = null
-  productForm.value = { name: '', description: '', price: 10000, originalPrice: 0, images: [''], category: '', status: 'available', colors: [], isShowcase: false, brandId: undefined }
+  productForm.value = { name: '', description: '', sku: '', price: 10000, originalPrice: 0, images: [''], category: '', status: 'available', colors: [], isShowcase: false, brandId: undefined }
 }
 
 const closeCategoryForm = () => {
@@ -2091,7 +2115,7 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 /* ===== STATS ROW ===== */
 .stats-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -2255,6 +2279,27 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
+
+/* ===== BAR CHART ===== */
+.bar-chart { padding: 8px 20px 16px; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bar-row:last-child { margin-bottom: 0; }
+.bar-label { font-size: 0.82rem; color: var(--c-text); min-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; height: 10px; background: var(--c-bg-secondary, #f3f4f6); border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, #F4B400, #FFC107); border-radius: 6px; transition: width 0.5s ease; }
+.bar-value { font-size: 0.82rem; font-weight: 600; color: var(--c-text); min-width: 24px; text-align: right; }
+
+/* ===== STATUS CHART ===== */
+.status-chart { padding: 16px 20px; }
+.status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.status-row:last-child { margin-bottom: 0; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.status-label { font-size: 0.82rem; color: var(--c-text); min-width: 100px; }
+.status-count { font-size: 0.82rem; font-weight: 600; color: var(--c-text); min-width: 24px; text-align: right; }
+.status-bar-track { flex: 1; height: 8px; background: var(--c-bg-secondary, #f3f4f6); border-radius: 6px; overflow: hidden; }
+.status-bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; }
+
+.empty-state-mini { text-align: center; padding: 20px; color: var(--c-text-muted, #9ca3af); font-size: 0.85rem; }
 
 /* ===== ORDERS LIST ===== */
 .orders-list { padding: 0; }
@@ -2569,11 +2614,11 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 }
 
 .prod-filter-select {
-  padding: 8px 12px;
+  padding: 8px 5px;
   border: 1px solid var(--c-border);
   border-radius: 8px;
   background: var(--c-white);
-  font-size: 0.82rem;
+  font-size: 0.80rem;
   color: var(--c-black);
   cursor: pointer;
   min-width: 150px;
@@ -2584,7 +2629,7 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 
 .products-table .col-product { min-width: 250px; }
 .products-table .col-category { min-width: 140px; }
-.products-table .col-purchase { min-width: 120px; }
+.products-table .col-sku { min-width: 120px; }
 .products-table .col-brand { min-width: 120px; }
 .products-table .col-status { min-width: 100px; }
 .products-table .col-featured { min-width: 70px; text-align: center; }
@@ -2646,7 +2691,7 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
   font-weight: 500;
 }
 
-.prod-purchase-badge {
+.prod-sku-text {
   display: inline-block;
   padding: 4px 10px;
   background: #EDE9FE;
@@ -2656,7 +2701,7 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
   font-weight: 500;
 }
 
-.prod-purchase-empty {
+.prod-sku-empty {
   background: #F3F4F6;
   color: #6B7280;
 }
@@ -2738,6 +2783,14 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
   grid-template-columns: repeat(5, 1fr);
   gap: 16px;
   margin-bottom: 24px;
+}
+
+.cat-stats-row.brands-stats {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.cat-stats-row.categories-stats {
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .cat-stat-card {
@@ -2977,6 +3030,30 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 .cat-pagination-btns {
   display: flex;
   gap: 4px;
+}
+
+.page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-white);
+  color: var(--c-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+.page-btn:hover:not(:disabled) { border-color: var(--c-primary); color: var(--c-primary); }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.page-btn.active {
+  background: var(--c-primary);
+  color: var(--c-black);
+  border-color: var(--c-primary);
 }
 
 .cat-page-btn {
@@ -3468,6 +3545,18 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.spinner-inline {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1200px) {
   .stats-row { grid-template-columns: repeat(3, 1fr); }
@@ -3506,7 +3595,7 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 
   .topbar-user .user-info { display: none; }
 
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
 
   .main-content { padding: 16px; }
 
@@ -3518,7 +3607,12 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 
   .products-grid { grid-template-columns: 1fr; }
 
-  .cat-stats-row { grid-template-columns: repeat(2, 1fr); }
+  .cat-stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .cat-stats-row .cat-stat-card--full { grid-column: 1 / -1; }
+  .cat-stat-card { padding: 12px; gap: 10px; border-radius: 10px; }
+  .cat-stat-icon { width: 40px; height: 40px; }
+  .cat-stat-value { font-size: 1.2rem; }
+  .cat-stat-label { font-size: 0.72rem; }
   .cat-toolbar { flex-direction: column; align-items: stretch; }
   .cat-toolbar-left,
   .cat-toolbar-right { flex-wrap: wrap; }
@@ -3528,8 +3622,15 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 }
 
 @media (max-width: 480px) {
-  .stats-row { grid-template-columns: 1fr; }
-  .stat-card { padding: 14px; }
-  .stat-value { font-size: 1.1rem; }
+  .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-card { padding: 10px; gap: 8px; }
+  .stat-value { font-size: 1rem; }
+  .stat-icon { width: 36px; height: 36px; }
+  .cat-stats-row { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cat-stats-row .cat-stat-card--full { grid-column: 1 / -1; }
+  .cat-stat-card { padding: 10px; gap: 8px; border-radius: 10px; }
+  .cat-stat-icon { width: 36px; height: 36px; }
+  .cat-stat-value { font-size: 1.1rem; }
+  .cat-stat-label { font-size: 0.7rem; }
 }
 </style>

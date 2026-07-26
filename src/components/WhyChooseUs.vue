@@ -537,16 +537,66 @@ const reasons = ref<Reason[]>([
 
 @media (max-width: 480px) {
   .why-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .why-card {
+    padding: 14px;
   }
 
   .why-card::after {
     display: none !important;
   }
 
+  .why-card-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .why-card-title {
+    font-size: 13px;
+  }
+
+  .why-card-desc {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
   .why-badges {
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 16px;
+    align-items: center;
+  }
+
+  .why-badge {
+    padding: 0;
+    gap: 10px;
+  }
+
+  .why-badge-separator {
+    display: none;
+  }
+
+  .why-badge-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+  }
+
+  .why-badge-icon i {
+    font-size: 14px;
+  }
+
+  .badge-title {
+    font-size: 12px;
+  }
+
+  .badge-text {
+    font-size: 11px;
   }
 }
 </style>

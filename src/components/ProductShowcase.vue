@@ -509,24 +509,40 @@ const showProductDetail = (product: {
     font-size: 1.25rem;
   }
 
+  .products-carousel {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding: 0 1rem;
+  }
+
   .product-card {
-    flex: 0 0 260px;
+    flex: none;
+    width: 100%;
+    scroll-snap-align: none;
   }
 
   .product-image-wrapper {
-    height: 260px;
+    height: 120px;
   }
 
   .product-info {
-    padding: 1rem;
+    padding: 8px 6px;
   }
 
   .product-name {
-    font-size: 1rem;
+    font-size: 0.65rem;
+    line-height: 1.3;
+  }
+
+  .product-brand {
+    font-size: 0.55rem;
   }
 
   .modal-image {
-    height: 250px;
+    height: 200px;
   }
 }
 </style>

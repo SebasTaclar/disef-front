@@ -37,7 +37,11 @@ function normalizeProduct(input: unknown): Product {
     }
 
     // categoryId del backend → category string en frontend
-    const category = String(anyProduct.categoryId || '')
+    const category = anyProduct.categoryId !== undefined && anyProduct.categoryId !== null
+      ? String(anyProduct.categoryId)
+      : (anyProduct.category !== undefined && anyProduct.category !== null && typeof anyProduct.category === 'object'
+        ? String((anyProduct.category as Record<string, unknown>).id || '')
+        : String(anyProduct.categoryId || ''))
 
     const status = (anyProduct.status === 'available' ||
                    anyProduct.status === 'out-of-stock' ||
@@ -69,12 +73,14 @@ function normalizeProduct(input: unknown): Product {
       : undefined
 
     const brand = anyProduct.brand !== undefined && anyProduct.brand !== null
-      ? String(anyProduct.brand)
+      ? (typeof anyProduct.brand === 'object' ? String((anyProduct.brand as Record<string, unknown>).name || '') : String(anyProduct.brand))
       : undefined
 
     const brandId = anyProduct.brandId !== undefined && anyProduct.brandId !== null
       ? Number(anyProduct.brandId)
-      : undefined
+      : (anyProduct.brand !== undefined && anyProduct.brand !== null && typeof anyProduct.brand === 'object' && (anyProduct.brand as Record<string, unknown>).id !== undefined
+        ? Number((anyProduct.brand as Record<string, unknown>).id)
+        : undefined)
 
     const isFeatured = Boolean(anyProduct.isFeatured)
     const isNew = Boolean(anyProduct.isNew)
@@ -155,9 +161,7 @@ export function useBackendProducts() {
         }
 
         const normalized = productsToNormalize.map(normalizeProduct)
-        console.log('✅ [loadProducts] Productos normalizados:', normalized)
         products.value = normalized
-        console.log('📋 [loadProducts] Products.value actualizado:', products.value.length, products.value)
 
         return { success: true, data: response.data }
       } else {
@@ -189,6 +193,12 @@ export function useBackendProducts() {
 
       if (response.success) {
         const normalized = normalizeProduct(response.data)
+        if (!normalized.brandId && productData.brandId) {
+          normalized.brandId = productData.brandId
+        }
+        if (!normalized.sku && productData.sku) {
+          normalized.sku = productData.sku
+        }
         console.log('✅ [useBackendProducts] Producto normalizado:', normalized)
 
         products.value.push(normalized)

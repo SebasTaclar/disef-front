@@ -35,13 +35,16 @@
           <div class="qv-title">{{ product.name }}</div>
           <div class="qv-meta">{{ categoryLabel }}</div>
 
-          <div v-if="product.brand" class="qv-brand">Marca: {{ product.brand }}</div>
-          <div v-if="product.sku" class="qv-sku">SKU: {{ product.sku }}</div>
-
-          <div class="qv-price">
-            <span class="qv-price-current">${{ formatPrice(product.price) }} COP</span>
-            <span v-if="product.originalPrice" class="qv-price-original">${{ formatPrice(product.originalPrice) }} COP</span>
+          <div v-if="brandLabel" class="qv-brand">
+            <span class="qv-brand-label">Marca</span>
+            <span class="qv-brand-value">{{ brandLabel }}</span>
           </div>
+          <div v-if="product.sku" class="qv-sku">
+            <span class="qv-sku-label">SKU</span>
+            <span class="qv-sku-value">{{ product.sku }}</span>
+          </div>
+
+          <!-- Precio oculto en vista de detalles -->
 
           <div v-if="product.description" class="qv-description">{{ product.description }}</div>
 
@@ -94,6 +97,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useQuotation, type QuotationProduct } from '@/composables/useQuotation'
 import { useProducts } from '@/composables/useProducts'
+import { useBrands } from '@/composables/useBrands'
 import type { Product } from '@/types/ProductType'
 
 const props = defineProps<{
@@ -105,6 +109,14 @@ const emit = defineEmits<{ close: [] }>()
 
 const { addToQuotation, openDrawer } = useQuotation()
 const { categories, loadCategories, getCategoryById } = useProducts()
+const { brands, loadBrands } = useBrands()
+
+watch(() => props.open, async (isOpen) => {
+  if (isOpen) {
+    if (brands.value.length === 0) await loadBrands()
+    if (categories.value.length === 0) await loadCategories()
+  }
+})
 
 const activeImageIndex = ref(0)
 const selectedColor = ref<string | null>(null)
@@ -115,6 +127,16 @@ const categoryLabel = computed(() => {
   const id = String(props.product.category || '')
   const name = getCategoryById(id)?.name
   return (name || 'Sin categoría').toUpperCase()
+})
+
+const brandLabel = computed(() => {
+  if (!props.product) return ''
+  if (props.product.brand) return props.product.brand
+  if (props.product.brandId) {
+    const found = brands.value.find(b => Number(b.id) === Number(props.product!.brandId))
+    return found ? found.name : ''
+  }
+  return ''
 })
 
 const activeImage = computed(() => {
@@ -191,6 +213,7 @@ watch(
     if (value) {
       window.addEventListener('keydown', onKeyDown)
       await ensureCategoriesLoaded()
+      if (brands.value.length === 0) await loadBrands()
     } else {
       window.removeEventListener('keydown', onKeyDown)
     }
@@ -222,6 +245,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  padding-top: 160px;
   backdrop-filter: blur(10px);
 }
 
@@ -253,9 +277,9 @@ onBeforeUnmount(() => {
 }
 
 .qv-body {
-  padding: 18px;
+  padding: 28px;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1.1fr 2.5fr;
   gap: 18px;
 }
 
@@ -306,6 +330,9 @@ onBeforeUnmount(() => {
   font-size: 1.25rem;
   color: var(--app-text-primary);
   line-height: 1.2;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .qv-meta {
@@ -337,6 +364,7 @@ onBeforeUnmount(() => {
   margin-top: 12px;
   color: var(--app-text-secondary);
   line-height: 1.55;
+  white-space: pre-line;
 }
 
 .qv-colors {
@@ -400,6 +428,34 @@ onBeforeUnmount(() => {
   font-size: 0.9rem;
 }
 
+.qv-brand,
+.qv-sku {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--app-bg-secondary);
+  border: 1px solid var(--app-border-color);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+
+.qv-brand-label,
+.qv-sku-label {
+  color: var(--app-text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}
+
+.qv-brand-value,
+.qv-sku-value {
+  color: var(--app-text-primary);
+  font-weight: 600;
+}
+
 @media (max-width: 980px) {
   .qv-body {
     grid-template-columns: 1fr;
@@ -407,6 +463,65 @@ onBeforeUnmount(() => {
 
   .qv-thumbs {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .qv-modal {
+    width: calc(100% - 16px);
+    max-height: 90vh;
+    border-radius: 12px;
+  }
+
+  .qv-body {
+    padding: 16px;
+    gap: 14px;
+    overflow-y: auto;
+    max-height: 85vh;
+  }
+
+  .qv-title {
+    font-size: 1.1rem;
+  }
+
+  .qv-brand,
+  .qv-sku {
+    padding: 3px 8px;
+    font-size: 0.75rem;
+  }
+
+  .qv-brand-label,
+  .qv-sku-label {
+    font-size: 0.65rem;
+  }
+
+  .qv-brand-value,
+  .qv-sku-value {
+    font-size: 0.75rem;
+  }
+
+  .qv-thumbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .qv-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .qv-actions {
+    position: sticky;
+    bottom: 0;
+    background: #0B0B0B;
+    padding: 1px 0 4px;
+    z-index: 5;
+  }
+
+  .qv-add {
+    width: 100%;
+    padding: 14px;
+    font-size: 0.95rem;
+    border-radius: 10px;
   }
 }
 </style>
