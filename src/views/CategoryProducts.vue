@@ -54,26 +54,12 @@
           </div>
         </div>
 
-        <!-- Subcategorías -->
+        <!-- Favoritos -->
         <div class="filter-group">
-          <button class="filter-toggle" @click="toggleFilter('subcategorias')">
-            Subcategorías
-            <i class="fas" :class="openFilters.subcategorias ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
-          </button>
-          <div v-if="openFilters.subcategorias" class="filter-options">
-            <label
-              v-for="sub in visibleSubcategories"
-              :key="sub.name"
-              class="checkbox-item"
-            >
-              <input type="checkbox" :value="sub.name" v-model="selectedSubcategories" />
-              <span class="label-text">{{ sub.name }}</span>
-              <span class="count">({{ sub.count }})</span>
-            </label>
-            <button v-if="availableSubcategories.length > 5" class="ver-mas-btn" @click="showAllSubcategories = !showAllSubcategories">
-              {{ showAllSubcategories ? 'Ver menos' : 'Ver más' }}
-            </button>
-          </div>
+          <label class="checkbox-item">
+            <input type="checkbox" v-model="showOnlyFavorites" />
+            <span class="label-text"><i class="fas fa-heart" style="color:#ef4444;margin-right:6px;"></i>Solo favoritos</span>
+          </label>
         </div>
 
         <button class="clear-btn" type="button" @click="clearFilters">
@@ -113,9 +99,8 @@
               <label class="sort-label" for="sort">Ordenar por:</label>
               <select id="sort" v-model="sortBy" class="sort-select">
                 <option value="featured">Más relevantes</option>
-                <option value="price-asc">Precio: menor a mayor</option>
-                <option value="price-desc">Precio: mayor a menor</option>
                 <option value="name">Nombre A-Z</option>
+                <option value="name-desc">Nombre Z-A</option>
               </select>
             </div>
             <div class="view-toggle">
@@ -148,8 +133,8 @@
             :key="p.id"
             class="product-card"
           >
-            <button class="wishlist-btn" @click.stop>
-              <i class="far fa-heart"></i>
+            <button class="wishlist-btn" :class="{ active: isFavorite(p.id) }" @click.stop="toggleFavorite(p.id)">
+              <i :class="isFavorite(p.id) ? 'fas fa-heart' : 'far fa-heart'"></i>
             </button>
             <div class="card-image">
               <img :src="p.images?.[0] || 'https://placehold.co/400x300/1a1a1a/ffffff?text=Producto'" :alt="p.name" loading="lazy" />
@@ -229,6 +214,7 @@ import { useProducts } from '@/composables/useProducts'
 import { useQuotation } from '@/composables/useQuotation'
 import { useProductQuickView } from '@/composables/useProductQuickView'
 import { useBrands } from '@/composables/useBrands'
+import { useFavorites } from '@/composables/useFavorites'
 import type { Product } from '@/types/ProductType'
 
 const props = defineProps<{ slug: string; title?: string }>()
@@ -240,6 +226,7 @@ const { products: allProducts, categories, loadProducts, loadCategories } = useP
 const { addToQuotation, openDrawer } = useQuotation()
 const quickView = useProductQuickView()
 const { brands, loadBrands } = useBrands()
+const { isFavorite, toggleFavorite } = useFavorites()
 
 const getBrandName = (brandId?: number): string | undefined => {
   if (!brandId) return undefined
@@ -252,19 +239,17 @@ const error = ref<string | null>(null)
 const viewMode = ref<'grid' | 'list'>('grid')
 
 const searchTerm = ref('')
-const sortBy = ref<'featured' | 'price-asc' | 'price-desc' | 'name'>('featured')
+const sortBy = ref<'featured' | 'name' | 'name-desc'>('featured')
 const selectedStatus = ref<string[]>([])
 const selectedBrands = ref<string[]>([])
-const selectedSubcategories = ref<string[]>([])
+const showOnlyFavorites = ref(false)
 
 const openFilters = reactive({
   disponibilidad: true,
   marcas: true,
-  subcategorias: true,
 })
 
 const showAllBrands = ref(false)
-const showAllSubcategories = ref(false)
 
 function toggleFilter(key: keyof typeof openFilters) {
   openFilters[key] = !openFilters[key]
@@ -375,46 +360,6 @@ const visibleBrands = computed(() =>
   showAllBrands.value ? availableBrands.value : availableBrands.value.slice(0, 5)
 )
 
-function extractKeywords(description: string): string[] {
-  if (!description) return []
-  const keywords: string[] = []
-  const patterns = [
-    /guantes?\s+(diel[eé]ctricos?|de\s+seguridad|isolados?|dielectricos?)/gi,
-    /detectores?\s+de\s+tensi[oó]n/gi,
-    /pertigas?\s+telescopicas?/gi,
-    /cascos?\s+(diel[eé]ctricos?|de\s+seguridad|isolados?|dielectricos?)/gi,
-    /kits?\s+de\s+seguridad/gi,
-    /osciloscopios?/gi,
-    /mult[ií]metros?/gi,
-    /pinzas?\s+amperim[eé]tricas?/gi,
-    /mangueras?\s+(diel[eé]ctricas?|dielectricas?)/gi,
-    /tapetes?\s+diel[eé]ctricos?/gi,
-    /escaleras?\s+(diel[eé]ctricas?|aislantes?)/gi,
-  ]
-  patterns.forEach(regex => {
-    const match = description.match(regex)
-    if (match) keywords.push(...match.map(m => m.trim()))
-  })
-  return [...new Set(keywords.map(k => k.charAt(0).toUpperCase() + k.slice(1).toLowerCase()))]
-}
-
-const availableSubcategories = computed(() => {
-  const subMap = new Map<string, number>()
-  baseProductsForCategory.value.forEach(p => {
-    const keywords = extractKeywords(p.name + ' ' + (p.description || ''))
-    keywords.forEach(kw => {
-      subMap.set(kw, (subMap.get(kw) || 0) + 1)
-    })
-  })
-  return Array.from(subMap.entries())
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
-})
-
-const visibleSubcategories = computed(() =>
-  showAllSubcategories.value ? availableSubcategories.value : availableSubcategories.value.slice(0, 5)
-)
-
 function countByStatus(status: string): number {
   return baseProductsForCategory.value.filter(p => p.status === status).length
 }
@@ -444,16 +389,12 @@ const filteredProducts = computed(() => {
     })
   }
 
-  if (selectedSubcategories.value.length > 0) {
-    list = list.filter(p => {
-      const text = (p.name + ' ' + (p.description || '')).toLowerCase()
-      return selectedSubcategories.value.some(sub => text.includes(sub.toLowerCase()))
-    })
+  if (showOnlyFavorites.value) {
+    list = list.filter(p => isFavorite(p.id))
   }
 
-  if (sortBy.value === 'price-asc') return [...list].sort((a, b) => a.price - b.price)
-  if (sortBy.value === 'price-desc') return [...list].sort((a, b) => b.price - a.price)
   if (sortBy.value === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name))
+  if (sortBy.value === 'name-desc') return [...list].sort((a, b) => b.name.localeCompare(a.name))
 
   return list
 })
@@ -487,7 +428,7 @@ function clearFilters() {
   sortBy.value = 'featured'
   selectedStatus.value = []
   selectedBrands.value = []
-  selectedSubcategories.value = []
+  showOnlyFavorites.value = false
 }
 
 onMounted(async () => {
@@ -1003,6 +944,11 @@ onMounted(async () => {
 }
 
 .wishlist-btn:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.wishlist-btn.active {
   color: #ef4444;
   border-color: #ef4444;
 }

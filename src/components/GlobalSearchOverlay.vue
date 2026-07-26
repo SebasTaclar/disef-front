@@ -82,7 +82,6 @@
             <div class="result-info">
               <div class="result-name">{{ product.name }}</div>
               <div class="result-category">{{ categoryNameById(product.category).toUpperCase() }}</div>
-              <div class="result-price">${{ formatPrice(product.price) }} COP</div>
             </div>
           </button>
         </div>
@@ -104,7 +103,7 @@ const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const query = ref('')
 const inputEl = ref<HTMLInputElement | null>(null)
 
-const { regularProducts, categories, getCategoryById, loadProducts, loadCategories } = useProducts()
+const { products: allProducts, categories, getCategoryById, loadProducts, loadCategories } = useProducts()
 const quickView = useProductQuickView()
 
 const isLoading = ref(false)
@@ -141,7 +140,7 @@ const ensureLoaded = async () => {
     if (!categories.value.length) {
       await loadCategories()
     }
-    if (!regularProducts.value.length) {
+    if (!allProducts.value.length) {
       await loadProducts()
     }
   } finally {
@@ -156,10 +155,7 @@ const filteredProducts = computed(() => {
   const limit = 48
   const results: ProductType[] = []
 
-  for (const p of regularProducts.value) {
-    // En caso de que lleguen productos showcase por error
-    if (p.isShowcase) continue
-
+  for (const p of allProducts.value) {
     const name = normalizeText(String(p.name || ''))
     const description = normalizeText(String(p.description || ''))
     const catName = normalizeText(categoryNameById(String(p.category || '')))
