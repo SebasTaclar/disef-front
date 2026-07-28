@@ -24,11 +24,6 @@
           >
             <!-- Imagen - 65% de la tarjeta -->
             <div class="featured-card-image">
-              <span class="featured-badge" :class="`featured-badge--${product.badgeType}`">
-                <i v-if="product.badgeType === 'offer'" class="fas fa-tag"></i>
-                <i v-else class="fas fa-award"></i>
-                {{ product.badge }}
-              </span>
               <img :src="product.image" :alt="product.name" loading="lazy" />
             </div>
 
@@ -93,8 +88,6 @@ interface FeaturedProduct {
   brand: string
   sku: string
   image: string
-  badge: string
-  badgeType: 'new' | 'offer' | 'bestseller' | 'featured'
   inStock: boolean
   price: number
   stars: number
@@ -106,19 +99,12 @@ const products = computed<FeaturedProduct[]>(() => {
     .filter(p => p.isShowcase || p.isFeatured)
     .slice(0, 8)
     .map(p => {
-      const hasDiscount = p.originalPrice && p.originalPrice > p.price
-      const hasColor = p.colors && p.colors.length > 0
-      let badge = hasDiscount ? 'CON DESCUENTO' : 'PRECIO NORMAL'
-      let badgeType: FeaturedProduct['badgeType'] = hasDiscount ? 'offer' : 'featured'
-
       return {
         id: p.id,
         name: p.name,
         brand: getBrandName(p.brandId),
         sku: p.sku || 'N/A',
         image: p.images?.[0] || 'https://placehold.co/400x400/1a1a1a/ffffff?text=Producto',
-        badge,
-        badgeType,
         inStock: p.status === 'available',
         price: p.price,
         stars: 5
@@ -325,47 +311,6 @@ function nextSlide() {
 
 .featured-card:hover .featured-card-image img {
   transform: scale(1.08);
-}
-
-/* Badge */
-.featured-badge {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  z-index: 2;
-}
-
-.featured-badge i {
-  font-size: 10px;
-}
-
-.featured-badge--bestseller {
-  background: #F97316;
-  color: #FFFFFF;
-}
-
-.featured-badge--new {
-  background: #22C55E;
-  color: #FFFFFF;
-}
-
-.featured-badge--offer {
-  background: #FFC107;
-  color: #0a0a0a;
-}
-
-.featured-badge--featured {
-  background: #3B82F6;
-  color: #FFFFFF;
 }
 
 /* ============================================

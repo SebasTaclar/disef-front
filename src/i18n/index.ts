@@ -2,19 +2,26 @@ import { createI18n } from 'vue-i18n'
 
 export type SupportedLocale = 'es' | 'en'
 
-const STORAGE_KEY = 'angelie_locale'
+const STORAGE_KEY = 'disef_locale'
+const LEGACY_STORAGE_KEY = 'angelie_locale'
+
+function migrateLocale() {
+	if (typeof window === 'undefined') return
+	const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
+	if (legacy && !localStorage.getItem(STORAGE_KEY)) {
+		localStorage.setItem(STORAGE_KEY, legacy)
+	}
+	localStorage.removeItem(LEGACY_STORAGE_KEY)
+}
+
+migrateLocale()
 
 const messages = {
 	es: {
 		brand: {
-			tagline: 'Elegancia y distinción'
+			tagline: 'Ingeniería y diseño'
 		},
 		nav: {
-			rings: 'Anillos',
-			necklaces: 'Collares',
-			earings: 'Aretes',
-			bracelets: 'Pulseras',
-			emeralds: 'Esmeraldas',
 				offers: 'Ofertas'
 		},
 		auth: {
@@ -24,7 +31,7 @@ const messages = {
 			hello: 'Hola, {name}'
 		},
 		banner: {
-			tagline: 'Donde cada pieza cuenta una historia de elegancia y distinción',
+			tagline: 'Donde cada solución combina ingeniería, diseño y tecnología',
 			explore: 'EXPLORAR COLECCIÓN',
 			learnMore: 'CONOCER MÁS',
 			scrollDown: 'Desliza',
@@ -32,7 +39,7 @@ const messages = {
 		},
 		visit: {
 			title: 'Visítanos',
-			subtitle: 'Brilla con Angelie: ven por tu próxima joya.',
+			subtitle: 'Contáctanos para conocer nuestras soluciones.',
 			addressLabel: 'Dirección',
 			phoneLabel: 'Teléfono',
 			emailLabel: 'Correo',
@@ -142,7 +149,7 @@ const messages = {
 					title: '5. Cambios, devoluciones y retracto',
 					paragraphs: [
 						'Si necesitas gestionar un cambio o devolución, contáctanos por nuestros canales oficiales para validar el caso y los pasos a seguir.',
-						'Por higiene, algunas categorías (por ejemplo, aretes/piercings) y productos personalizados pueden no aplicar para cambios o devoluciones, salvo por defecto de fabricación.',
+						'Por higiene, determinadas categorías de productos y los productos personalizados pueden no aplicar para cambios o devoluciones, salvo por defecto de fabricación.',
 						'En compras a distancia, pueden aplicar derechos como el retracto según la normativa vigente y las condiciones del producto.'
 					],
 					bullets: [
@@ -185,14 +192,9 @@ const messages = {
 	},
 	en: {
 		brand: {
-			tagline: 'Elegance and distinction'
+			tagline: 'Engineering and design'
 		},
 		nav: {
-			rings: 'Rings',
-			necklaces: 'Necklaces',
-			earings: 'Earrings',
-			bracelets: 'Bracelets',
-			emeralds: 'Emeralds',
 				offers: 'Deals'
 		},
 		auth: {
@@ -202,7 +204,7 @@ const messages = {
 			hello: 'Hi, {name}'
 		},
 		banner: {
-			tagline: 'Where every piece tells a story of elegance and distinction',
+			tagline: 'Where every solution combines engineering, design and technology',
 			explore: 'EXPLORE COLLECTION',
 			learnMore: 'LEARN MORE',
 			scrollDown: 'Scroll',
@@ -210,7 +212,7 @@ const messages = {
 		},
 		visit: {
 			title: 'Visit us',
-			subtitle: 'Shine with Angelie: come find your next jewel.',
+			subtitle: 'Contact us to learn about our solutions.',
 			addressLabel: 'Address',
 			phoneLabel: 'Phone',
 			emailLabel: 'Email',
@@ -319,7 +321,7 @@ const messages = {
 					title: '5. Exchanges, returns and withdrawal rights',
 					paragraphs: [
 						'If you need an exchange or return, contact us through our official channels so we can validate the case and next steps.',
-						'For hygiene reasons, some categories (for example earrings/piercings) and personalized products may not be eligible for exchanges/returns, except in case of manufacturing defects.',
+						'For hygiene reasons, certain product categories and personalized products may not be eligible for exchanges/returns, except in case of manufacturing defects.',
 						'Distance purchases may be subject to withdrawal/return rights as provided by applicable law and product conditions.'
 					],
 					bullets: [

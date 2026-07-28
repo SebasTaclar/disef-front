@@ -37,7 +37,6 @@ export interface Category {
   createdAt: Date
 }
 
-// Interface para productos de novedades (ProductShowcase)
 export interface ShowcaseProduct {
   id: string
   name: string

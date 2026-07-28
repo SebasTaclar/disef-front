@@ -72,11 +72,11 @@
         <!-- Hero Banner -->
         <header class="category-hero">
           <div class="hero-text">
-            <span class="hero-label">LÍNEA ELÉCTRICA E INDUSTRIAL</span>
-            <h1 class="hero-title">{{ pageTitle }}</h1>
-            <p class="hero-description">{{ pageDescription || 'Equipos y herramientas diseñados para brindar máxima seguridad y rendimiento en trabajos con y sin tensión.' }}</p>
+            <span class="hero-label">{{ config?.hero.label || 'LÍNEA ELÉCTRICA E INDUSTRIAL' }}</span>
+            <h1 class="hero-title">{{ config?.hero.title || pageTitle }}</h1>
+            <p class="hero-description">{{ config?.hero.description || pageDescription || 'Equipos y herramientas diseñados para brindar máxima seguridad y rendimiento en trabajos con y sin tensión.' }}</p>
             <button class="hero-btn" @click="scrollToProducts">
-              Explorar productos <i class="fas fa-arrow-right"></i>
+              {{ config?.hero.btnText || 'Explorar productos' }} <i class="fas fa-arrow-right"></i>
             </button>
           </div>
           <div class="hero-image">
@@ -213,7 +213,7 @@
         </div>
 
         <!-- WhatsApp Help -->
-        <div class="whatsapp-help">
+        <div v-if="config?.ui.showWhatsappHelp !== false" class="whatsapp-help">
           <div class="whatsapp-icon">
             <i class="fab fa-whatsapp"></i>
           </div>
@@ -333,11 +333,22 @@ import { useProductQuickView } from '@/composables/useProductQuickView'
 import { useBrands } from '@/composables/useBrands'
 import { useFavorites } from '@/composables/useFavorites'
 import type { Product } from '@/types/ProductType'
+import { getCategoryConfig, type CategoryConfig } from '@/config/categories'
 
-const props = defineProps<{ slug: string; title?: string }>()
+const props = withDefaults(defineProps<{
+  slug: string
+  title?: string
+  mode?: 'sidebar' | 'featured'
+}>(), {
+  mode: 'sidebar',
+})
 
 const route = useRoute()
 const productsSection = ref<HTMLElement | null>(null)
+
+const config = computed<CategoryConfig | undefined>(() => {
+  return props.slug ? getCategoryConfig(props.slug) : undefined
+})
 
 const { products: allProducts, categories, loadProducts, loadCategories } = useProducts()
 const { addToQuotation, openDrawer } = useQuotation()
@@ -421,11 +432,13 @@ const pageDescription = computed(() => currentCategory.value?.description || '')
 
 const categoryImageCandidates = computed(() => {
   const fromBackend = currentCategory.value?.imageUrls || []
+  const configFallbacks = config.value?.images.heroFallbacks || []
   const local = `/images/${props.slug}`
   const allProductsImage = 'https://res.cloudinary.com/dlwzazojt/image/upload/v1784077087/ChatGPT_Image_14_jul_2026_19_56_36_me9ffw.png'
   return [
     ...(props.slug === 'todos' ? [allProductsImage] : []),
     ...fromBackend,
+    ...configFallbacks,
     `${local}.jpg`,
     `${local}.jpeg`,
     `${local}.png`,
@@ -483,13 +496,13 @@ function countByStatus(status: string): number {
 }
 
 const currentPage = ref(1)
-const productsPerPage = 16
+const productsPerPage = computed(() => config.value?.ui.productsPerPage ?? 16)
 
-const totalPages = computed(() => Math.ceil(filteredProducts.value.length / productsPerPage))
+const totalPages = computed(() => Math.ceil(filteredProducts.value.length / productsPerPage.value))
 
 const paginatedProducts = computed(() => {
-  const start = (currentPage.value - 1) * productsPerPage
-  return filteredProducts.value.slice(start, start + productsPerPage)
+  const start = (currentPage.value - 1) * productsPerPage.value
+  return filteredProducts.value.slice(start, start + productsPerPage.value)
 })
 
 function goToPage(page: number) {

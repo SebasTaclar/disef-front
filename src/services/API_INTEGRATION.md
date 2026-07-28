@@ -11,7 +11,7 @@ La aplicación ahora incluye una arquitectura organizada para la comunicación c
 - **Configuración base** para todas las llamadas a la API
 - **Cliente HTTP** reutilizable con manejo automático de tokens
 - **Tipos de respuesta** estándar de la API
-- **URL base**: `https://soydanirodriguezz-back-efdec0a3crfpdkcz.centralus-01.azurewebsites.net/api/v1`
+- **URL base**: `https://disef-back-ayd6bccmbhc4etak.centralus-01.azurewebsites.net/api/v1`
 
 #### `authService.ts`
 
@@ -98,20 +98,15 @@ const { isAuthenticated, currentUser, isAdmin, userRole, userName, login, logout
 - **Información del usuario**: Guardada en `localStorage` como `userInfo`
 - **Persistencia**: Los datos persisten entre sesiones del navegador
 
-## 🔧 Migración desde Mock
+## 🔧 Migración desde Mock (Completada)
 
-### Cambios Realizados:
+La migración desde código mock hacia la integración real con el backend ha sido completada:
 
-1. **Eliminado código mock** de `utils/auth.ts`
+1. **Servicio real** de autenticación en `src/services/api/authService.ts`
 2. **Integración real** con el backend en `Login.vue`
-3. **Actualización de guards** en el router
+3. **Guards de rutas** actualizados con el servicio real
 4. **Gestión reactiva** del estado de autenticación en `App.vue`
-
-### Compatibilidad:
-
-- Las funciones existentes en `utils/auth.ts` mantienen la misma interfaz
-- El código existente sigue funcionando sin cambios
-- Migración transparente desde autenticación mock a real
+5. **Eliminados** todos los archivos mock y utilidades sin uso en `utils/`
 
 ## 🚀 Próximos Pasos
 

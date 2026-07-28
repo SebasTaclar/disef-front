@@ -46,7 +46,7 @@
 
           <!-- Precio oculto en vista de detalles -->
 
-          <div v-if="product.description" class="qv-description">{{ product.description }}</div>
+          <div v-if="product.description" class="qv-description" v-html="product.description"></div>
 
           <div v-if="product.colors?.length" class="qv-colors">
             <div class="qv-colors-title">Características</div>

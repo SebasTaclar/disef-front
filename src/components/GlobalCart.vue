@@ -229,8 +229,8 @@ watch(
 <style scoped>
 .global-quotation {
   --q-ink: #071e25;
-  --q-gold: rgb(201, 168, 89);
-  --q-gold-deep: rgb(215, 172, 67);
+  --q-accent: rgb(201, 168, 89);
+  --q-accent-deep: rgb(215, 172, 67);
 }
 
 /* Overlay */
@@ -485,7 +485,7 @@ watch(
 
 .obs-input:focus {
   outline: none;
-  border-color: var(--q-gold);
+  border-color: var(--q-accent);
 }
 
 .obs-input::placeholder {

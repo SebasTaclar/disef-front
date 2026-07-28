@@ -1,7 +1,7 @@
 {
-  "name": "Joyería Angelie",
-  "short_name": "Angelie",
-  "description": "Joyería en Bogotá: anillos, aretes, collares, pulseras y esmeraldas. Piezas en oro y plata con atención personalizada.",
+  "name": "DISEF Comercializadora Industrial",
+  "short_name": "DISEF",
+  "description": "Soluciones de ingeniería, diseño y desarrollo de software a medida.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
@@ -60,52 +60,7 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["shopping", "technology", "lifestyle", "home", "seasonal"],
-  "screenshots": [
-    {
-      "src": "/images/screenshot-1.jpg",
-      "sizes": "1280x720",
-      "type": "image/jpeg"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Tecnología",
-      "short_name": "Tech",
-      "description": "Ver productos de tecnología",
-      "url": "/iphone",
-      "icons": [
-        {
-          "src": "/icons/icon-96x96.png",
-          "sizes": "96x96"
-        }
-      ]
-    },
-    {
-      "name": "Navidad",
-      "short_name": "Navidad",
-      "description": "Ver decoración navideña",
-      "url": "/mac",
-      "icons": [
-        {
-          "src": "/icons/icon-96x96.png",
-          "sizes": "96x96"
-        }
-      ]
-    },
-    {
-      "name": "Hogar",
-      "short_name": "Hogar",
-      "description": "Ver artículos del hogar",
-      "url": "/ipad",
-      "icons": [
-        {
-          "src": "/icons/icon-96x96.png",
-          "sizes": "96x96"
-        }
-      ]
-    }
-  ],
+  "categories": ["business", "technology"],
   "related_applications": [],
   "prefer_related_applications": false
 }

@@ -1,15 +1,15 @@
 ### Variables
-@baseUrl = https://appstorepro-back-dwgtarbdaecbdvfw.centralus-01.azurewebsites.net
+@baseUrl = https://disef-back-ayd6bccmbhc4etak.centralus-01.azurewebsites.net/api/v1
 # @baseUrl = http://localhost:7071
 
 @token = YOUR_JWT_TOKEN_HERE
 
 ### Login para obtener token
-# POST {{baseUrl}}/api/v1/auth/login
+# POST {{baseUrl}}/auth/login
 # Content-Type: application/json
 
 # {
-#   "email": "admin@example.com",
+#   "email": "admin@disef.com",
 #   "password": "your-password"
 # }
 
@@ -20,63 +20,59 @@
 # CATEGORIES ENDPOINTS (Require JWT Authentication)
 ###
 
-### 9. Obtener todas las categorías - CON token válido
-GET {{baseUrl}}/api/v1/categories
+### 1. Obtener todas las categorías - CON token válido
+GET {{baseUrl}}/categories
 Authorization: Bearer {{token}}
 
-### 10. Obtener todas las categorías con filtro por nombre
-GET {{baseUrl}}/api/v1/categories?name=tecnologia
+### 2. Obtener categorías con filtro por nombre
+GET {{baseUrl}}/categories?name=equipos
 Authorization: Bearer {{token}}
 
-### 11. Obtener todas las categorías con filtro por descripción
-GET {{baseUrl}}/api/v1/categories?description=wallpapers
+### 3. Obtener categoría por ID
+GET {{baseUrl}}/categories/1
 Authorization: Bearer {{token}}
 
-### 12. Obtener categoría por ID (usar ID existente)
-GET {{baseUrl}}/api/v1/categories/1
+### 4. Obtener categoría por ID inexistente (debe fallar con 404)
+GET {{baseUrl}}/categories/999999
 Authorization: Bearer {{token}}
 
-### 13. Obtener categoría por ID inexistente (debe fallar con 404)
-GET {{baseUrl}}/api/v1/categories/999999
+### 5. Obtener categoría con ID inválido (debe fallar con 400)
+GET {{baseUrl}}/categories/abc
 Authorization: Bearer {{token}}
 
-### 14. Obtener categoría con ID inválido (debe fallar con 400)
-GET {{baseUrl}}/api/v1/categories/abc
-Authorization: Bearer {{token}}
+### 6. Obtener categorías SIN token (debe fallar con 401)
+GET {{baseUrl}}/categories
 
-### 15. Obtener categorías SIN token (debe fallar con 401)
-GET {{baseUrl}}/api/v1/categories
-
-### 16. Crear nueva categoría - Solo nombre
-POST {{baseUrl}}/api/v1/categories
+### 7. Crear nueva categoría - Solo nombre
+POST {{baseUrl}}/categories
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Tecnología"
+  "name": "Equipos Eléctricos"
 }
 
-### 17. Crear nueva categoría - Con descripción
-POST {{baseUrl}}/api/v1/categories
+### 8. Crear nueva categoría - Con descripción
+POST {{baseUrl}}/categories
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Naturaleza",
-  "description": "Wallpapers de paisajes naturales, montañas, bosques y océanos"
+  "name": "Elementos de Protección Personal",
+  "description": "Cascos, guantes, botas dielécticas, lentes yovertes de seguridad"
 }
 
-### 18. Crear nueva categoría - Con nombre duplicado (debe fallar con 400)
-POST {{baseUrl}}/api/v1/categories
+### 9. Crear nueva categoría - Con nombre duplicado (debe fallar con 400)
+POST {{baseUrl}}/categories
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Tecnología"
+  "name": "Equipos Eléctricos"
 }
 
-### 19. Crear nueva categoría - Sin nombre (debe fallar con 400)
-POST {{baseUrl}}/api/v1/categories
+### 10. Crear nueva categoría - Sin nombre (debe fallar con 400)
+POST {{baseUrl}}/categories
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -84,60 +80,60 @@ Authorization: Bearer {{token}}
   "description": "Descripción sin nombre"
 }
 
-### 20. Crear nueva categoría - Cuerpo vacío (debe fallar con 400)
-POST {{baseUrl}}/api/v1/categories
+### 11. Crear nueva categoría - Cuerpo vacío (debe fallar con 400)
+POST {{baseUrl}}/categories
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {}
 
-### 21. Crear categoría SIN token (debe fallar con 401)
-POST {{baseUrl}}/api/v1/categories
+### 12. Crear categoría SIN token (debe fallar con 401)
+POST {{baseUrl}}/categories
 Content-Type: application/json
 
 {
   "name": "Sin Token"
 }
 
-### 22. Actualizar categoría - Solo nombre
-PUT {{baseUrl}}/api/v1/categories/1
+### 13. Actualizar categoría - Solo nombre
+PUT {{baseUrl}}/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Tecnología Actualizada"
+  "name": "Equipos Eléctricos Industriales"
 }
 
-### 23. Actualizar categoría - Solo descripción
-PUT {{baseUrl}}/api/v1/categories/1
+### 14. Actualizar categoría - Solo descripción
+PUT {{baseUrl}}/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "description": "Nueva descripción para tecnología"
+  "description": "Equipos eléctricos para industrial y comercialización"
 }
 
-### 24. Actualizar categoría - Nombre y descripción
-PUT {{baseUrl}}/api/v1/categories/1
+### 15. Actualizar categoría - Nombre y descripción
+PUT {{baseUrl}}/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Tech & Gadgets",
-  "description": "Wallpapers de tecnología, gadgets y elementos futuristas"
+  "name": "Instrumentación Industrial",
+  "description": "Multímetros, analizadores de red, termómetros y equipos de medición"
 }
 
-### 25. Actualizar categoría - Con nombre duplicado (debe fallar con 400)
-PUT {{baseUrl}}/api/v1/categories/1
+### 16. Actualizar categoría - Con nombre duplicado (debe fallar con 400)
+PUT {{baseUrl}}/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Naturaleza"
+  "name": "Elementos de Protección Personal"
 }
 
-### 26. Actualizar categoría - ID inexistente (debe fallar con 404)
-PUT {{baseUrl}}/api/v1/categories/999999
+### 17. Actualizar categoría - ID inexistente (debe fallar con 404)
+PUT {{baseUrl}}/categories/999999
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -145,8 +141,8 @@ Authorization: Bearer {{token}}
   "name": "Categoría Inexistente"
 }
 
-### 27. Actualizar categoría - ID inválido (debe fallar con 400)
-PUT {{baseUrl}}/api/v1/categories/abc
+### 18. Actualizar categoría - ID inválido (debe fallar con 400)
+PUT {{baseUrl}}/categories/abc
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -154,126 +150,124 @@ Authorization: Bearer {{token}}
   "name": "Test"
 }
 
-### 28. Actualizar categoría - Sin datos (debe fallar con 400)
-PUT {{baseUrl}}/api/v1/categories/1
+### 19. Actualizar categoría - Sin datos (debe fallar con 400)
+PUT {{baseUrl}}/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {}
 
-### 29. Actualizar categoría SIN token (debe fallar con 401)
-PUT {{baseUrl}}/api/v1/categories/1
+### 20. Actualizar categoría SIN token (debe fallar con 401)
+PUT {{baseUrl}}/categories/1
 Content-Type: application/json
 
 {
   "name": "Sin Token"
 }
 
-### 30. Eliminar categoría - ID válido
-DELETE {{baseUrl}}/api/v1/categories/1
+### 21. Eliminar categoría - ID válido
+DELETE {{baseUrl}}/categories/1
 Authorization: Bearer {{token}}
 
-### 31. Eliminar categoría - ID inexistente (debe fallar con 404)
-DELETE {{baseUrl}}/api/v1/categories/999999
+### 22. Eliminar categoría - ID inexistente (debe fallar con 404)
+DELETE {{baseUrl}}/categories/999999
 Authorization: Bearer {{token}}
 
-### 32. Eliminar categoría - ID inválido (debe fallar con 400)
-DELETE {{baseUrl}}/api/v1/categories/abc
+### 23. Eliminar categoría - ID inválido (debe fallar con 400)
+DELETE {{baseUrl}}/categories/abc
 Authorization: Bearer {{token}}
 
-### 33. Eliminar categoría SIN token (debe fallar con 401)
-DELETE {{baseUrl}}/api/v1/categories/1
+### 24. Eliminar categoría SIN token (debe fallar con 401)
+DELETE {{baseUrl}}/categories/1
 
 ###
 # PRODUCTS ENDPOINTS (Require JWT Authentication)
 ###
 
-### 34. Obtener todos los productos - CON token válido
-GET {{baseUrl}}/api/v1/products
+### 25. Obtener todos los productos - CON token válido
+GET {{baseUrl}}/products
 Authorization: Bearer {{token}}
 
-### 35. Obtener productos con filtro por nombre
-GET {{baseUrl}}/api/v1/products?name=wallpaper
+### 26. Obtener productos con filtro por nombre
+GET {{baseUrl}}/products?name=multimetro
 Authorization: Bearer {{token}}
 
-### 36. Obtener productos con filtro por categoría
-GET {{baseUrl}}/api/v1/products?categoryId=1
+### 27. Obtener productos con filtro por categoría
+GET {{baseUrl}}/products?categoryId=1
 Authorization: Bearer {{token}}
 
-### 37. Obtener productos de showcase (productos destacados)
-GET {{baseUrl}}/api/v1/products?showcase=true
+### 28. Obtener productos de showcase (productos destacados)
+GET {{baseUrl}}/products?showcase=true
 Authorization: Bearer {{token}}
 
-### 38. Obtener producto por ID (usar ID existente)
-GET {{baseUrl}}/api/v1/products/1
+### 29. Obtener producto por ID
+GET {{baseUrl}}/products/1
 Authorization: Bearer {{token}}
 
-### 39. Obtener producto por ID inexistente (debe fallar con 404)
-GET {{baseUrl}}/api/v1/products/999999
+### 30. Obtener producto por ID inexistente (debe fallar con 404)
+GET {{baseUrl}}/products/999999
 Authorization: Bearer {{token}}
 
-### 40. Obtener producto con ID inválido (debe fallar con 400)
-GET {{baseUrl}}/api/v1/products/abc
+### 31. Obtener producto con ID inválido (debe fallar con 400)
+GET {{baseUrl}}/products/abc
 Authorization: Bearer {{token}}
 
-### 41. Obtener productos SIN token (debe fallar con 401)
-GET {{baseUrl}}/api/v1/products
+### 32. Obtener productos SIN token (debe fallar con 401)
+GET {{baseUrl}}/products
 
-### 42. Crear nuevo producto básico
-POST {{baseUrl}}/api/v1/products
+### 33. Crear nuevo producto básico
+POST {{baseUrl}}/products
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Premium Nature Pack",
-  "description": "Colección de wallpapers de naturaleza en alta resolución",
-  "price": 5.99,
+  "name": "Multímetro Digital Fluke 87V",
+  "description": "Multímetro digital industrial con true RMS para medición de voltaje, corriente y resistencia",
+  "price": 1250000,
   "categoryId": 1,
   "images": [
-    "https://example.com/nature1.jpg",
-    "https://example.com/nature2.jpg",
-    "https://example.com/nature3.jpg"
+    "https://example.com/fluke-87v-1.jpg",
+    "https://example.com/fluke-87v-2.jpg"
   ]
 }
 
-### 43. Crear nuevo producto completo con showcase
-POST {{baseUrl}}/api/v1/products
+### 34. Crear nuevo producto completo con showcase
+POST {{baseUrl}}/products
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Tech Wallpapers Ultimate",
-  "description": "La mejor colección de wallpapers tecnológicos y futuristas",
-  "price": 9.99,
-  "originalPrice": 12.99,
-  "categoryId": 1,
+  "name": "Casco de Seguridad Industrial Clase A",
+  "description": "Casco de seguridad dieléctrico con bandera de protección UV y suspensión de 4 puntos",
+  "price": 85000,
+  "originalPrice": 95000,
+  "categoryId": 2,
   "images": [
-    "https://example.com/tech1.jpg",
-    "https://example.com/tech2.jpg",
-    "https://example.com/tech3.jpg",
-    "https://example.com/tech4.jpg"
+    "https://example.com/casco-1.jpg",
+    "https://example.com/casco-2.jpg",
+    "https://example.com/casco-3.jpg"
   ],
-  "colors": ["Azul Tecnológico", "Gris Espacial", "Verde Matrix"],
+  "colors": ["Blanco", "Amarillo", "Naranja"],
   "isShowcase": true,
-  "showcaseImage": "https://example.com/showcase/tech-ultimate.jpg",
+  "showcaseImage": "https://example.com/showcase/casco-seguridad.jpg",
   "status": "available"
 }
 
-### 44. Crear producto con categoría inexistente (debe fallar con 400)
-POST {{baseUrl}}/api/v1/products
+### 35. Crear producto con categoría inexistente (debe fallar con 400)
+POST {{baseUrl}}/products
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
   "name": "Producto Test",
   "description": "Test con categoría inexistente",
-  "price": 1.99,
+  "price": 50000,
   "categoryId": 999999,
   "images": ["https://example.com/test.jpg"]
 }
 
-### 45. Crear producto sin datos requeridos (debe fallar con 400)
-POST {{baseUrl}}/api/v1/products
+### 36. Crear producto sin datos requeridos (debe fallar con 400)
+POST {{baseUrl}}/products
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -281,86 +275,85 @@ Authorization: Bearer {{token}}
   "description": "Sin nombre ni precio"
 }
 
-### 46. Crear producto con precio negativo (debe fallar con 400)
-POST {{baseUrl}}/api/v1/products
+### 37. Crear producto con precio negativo (debe fallar con 400)
+POST {{baseUrl}}/products
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
   "name": "Producto Inválido",
   "description": "Precio negativo",
-  "price": -5.99,
+  "price": -50000,
   "categoryId": 1,
   "images": ["https://example.com/invalid.jpg"]
 }
 
-### 47. Crear producto SIN token (debe fallar con 401)
-POST {{baseUrl}}/api/v1/products
+### 38. Crear producto SIN token (debe fallar con 401)
+POST {{baseUrl}}/products
 Content-Type: application/json
 
 {
   "name": "Sin Token",
   "description": "Producto sin autenticación",
-  "price": 1.99,
+  "price": 50000,
   "categoryId": 1,
   "images": ["https://example.com/notoken.jpg"]
 }
 
-### 48. Actualizar producto - Solo nombre y descripción
-PUT {{baseUrl}}/api/v1/products/1
+### 39. Actualizar producto - Solo nombre y descripción
+PUT {{baseUrl}}/products/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "name": "Premium Nature Pack Updated",
-  "description": "Colección actualizada de wallpapers de naturaleza"
+  "name": "Multímetro Digital Fluke 87V - Edición Industrial",
+  "description": "Multímetro digital industrial con true RMS, pantall LCD retroiluminada y certificación CAT III"
 }
 
-### 49. Actualizar producto - Solo precio
-PUT {{baseUrl}}/api/v1/products/1
+### 40. Actualizar producto - Solo precio
+PUT {{baseUrl}}/products/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "price": 7.99
+  "price": 1350000
 }
 
-### 50. Actualizar producto - Agregar a showcase
-PUT {{baseUrl}}/api/v1/products/1
+### 41. Actualizar producto - Agregar a showcase
+PUT {{baseUrl}}/products/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
   "isShowcase": true,
-  "showcaseImage": "https://example.com/showcase/nature-premium.jpg"
+  "showcaseImage": "https://example.com/showcase/fluke-87v.jpg"
 }
 
-### 51. Actualizar producto - Cambiar colores
-PUT {{baseUrl}}/api/v1/products/1
+### 42. Actualizar producto - Cambiar colores
+PUT {{baseUrl}}/products/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "colors": ["Verde Natural", "Marrón Tierra", "Azul Cielo"]
+  "colors": ["Gris oscuro", "Amarillo industrial", "Negro"]
 }
 
-### 52. Actualizar producto - Cambiar imágenes y precio original
-PUT {{baseUrl}}/api/v1/products/1
+### 43. Actualizar producto - Cambiar imágenes y precio original
+PUT {{baseUrl}}/products/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
   "images": [
-    "https://example.com/nature-new1.jpg",
-    "https://example.com/nature-new2.jpg",
-    "https://example.com/nature-new3.jpg",
-    "https://example.com/nature-new4.jpg"
+    "https://example.com/fluke-87v-new1.jpg",
+    "https://example.com/fluke-87v-new2.jpg",
+    "https://example.com/fluke-87v-new3.jpg"
   ],
-  "originalPrice": 8.99
+  "originalPrice": 1400000
 }
 
-### 53. Actualizar producto - Con categoría inexistente (debe fallar con 400)
-PUT {{baseUrl}}/api/v1/products/1
+### 44. Actualizar producto - Con categoría inexistente (debe fallar con 400)
+PUT {{baseUrl}}/products/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -368,8 +361,8 @@ Authorization: Bearer {{token}}
   "categoryId": 999999
 }
 
-### 54. Actualizar producto - ID inexistente (debe fallar con 404)
-PUT {{baseUrl}}/api/v1/products/999999
+### 45. Actualizar producto - ID inexistente (debe fallar con 404)
+PUT {{baseUrl}}/products/999999
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -377,8 +370,8 @@ Authorization: Bearer {{token}}
   "name": "Producto Inexistente"
 }
 
-### 55. Actualizar producto - ID inválido (debe fallar con 400)
-PUT {{baseUrl}}/api/v1/products/abc
+### 46. Actualizar producto - ID inválido (debe fallar con 400)
+PUT {{baseUrl}}/products/abc
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -386,27 +379,71 @@ Authorization: Bearer {{token}}
   "name": "Test"
 }
 
-### 56. Actualizar producto SIN token (debe fallar con 401)
-PUT {{baseUrl}}/api/v1/products/1
+### 47. Actualizar producto SIN token (debe fallar con 401)
+PUT {{baseUrl}}/products/1
 Content-Type: application/json
 
 {
   "name": "Sin Token"
 }
 
-### 57. Eliminar producto - ID válido
-DELETE {{baseUrl}}/api/v1/products/1
+### 48. Eliminar producto - ID válido
+DELETE {{baseUrl}}/products/1
 Authorization: Bearer {{token}}
 
-### 58. Eliminar producto - ID inexistente (debe fallar con 404)
-DELETE {{baseUrl}}/api/v1/products/999999
+### 49. Eliminar producto - ID inexistente (debe fallar con 404)
+DELETE {{baseUrl}}/products/999999
 Authorization: Bearer {{token}}
 
-### 59. Eliminar producto - ID inválido (debe fallar con 400)
-DELETE {{baseUrl}}/api/v1/products/abc
+### 50. Eliminar producto - ID inválido (debe fallar con 400)
+DELETE {{baseUrl}}/products/abc
 Authorization: Bearer {{token}}
 
-### 60. Eliminar producto SIN token (debe fallar con 401)
-DELETE {{baseUrl}}/api/v1/products/1
+### 51. Eliminar producto SIN token (debe fallar con 401)
+DELETE {{baseUrl}}/products/1
 
-DELETE {{baseUrl}}/api/v1/categories/1
+###
+# BRANDS ENDPOINTS (Require JWT Authentication)
+###
+
+### 52. Obtener todas las marcas
+GET {{baseUrl}}/brands
+Authorization: Bearer {{token}}
+
+### 53. Crear nueva marca
+POST {{baseUrl}}/brands
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Fluke",
+  "description": "Instrumentos de medición industrial de alta precisión"
+}
+
+###
+# PAYMENTS ENDPOINTS (Require JWT Authentication)
+###
+
+### 54. Crear pago de producto
+POST {{baseUrl}}/payment/create
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "buyerEmail": "cliente@disef.com",
+  "buyerName": "Juan Pérez",
+  "buyerIdentificationNumber": "1234567890",
+  "buyerContactNumber": "+57 300 123 4567",
+  "shippingAddress": "Calle 10 #5-20, Bogotá",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2,
+      "selectedColor": "Blanco"
+    },
+    {
+      "productId": 3,
+      "quantity": 1
+    }
+  ]
+}

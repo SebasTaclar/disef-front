@@ -6,7 +6,7 @@ ENDPOINT: POST /v1/wompi/payments
 
 ENTRADA (CreateWompiPurchaseRequest):
 {
-"wallpaperNumbers": [1, 2, 3],
+"productIds": ["prod_001", "prod_002", "prod_003"],
 "buyerEmail": "usuario@email.com",
 "buyerName": "Juan Pérez",
 "buyerIdentificationNumber": "123456789",
@@ -21,7 +21,7 @@ RESPUESTA NECESARIA PARA EL WIDGET:
 "data": {
 "purchase": {
 "id": "purchase_123456789",
-"wallpaperNumbers": [1, 2, 3],
+"productIds": ["prod_001", "prod_002", "prod_003"],
 "amount": 4500000, // amount en centavos (45000 \* 100)
 "currency": "COP",
 "status": "PENDING",
@@ -29,7 +29,7 @@ RESPUESTA NECESARIA PARA EL WIDGET:
 },
 "payment": {
 "transactionId": "wompi_trans_123456789",
-"reference": "wallpaper_ref_123456789", // Referencia única
+"reference": "disef_order_123456789", // Referencia única
 "publicKey": "pub_test_X0zDA9xoKdePzhd8a0x9HAez7HgGO2fH", // Tu llave pública de Wompi
 "signature": "37c8407747e595535433ef8f6a811d853cd943046624a0ec04662b17bbf33bf5" // Firma de integridad SHA256
 }
@@ -42,7 +42,7 @@ PASOS PARA GENERAR LA FIRMA DE INTEGRIDAD:
    referencia + monto_en_centavos + moneda + secreto_integridad
 
 Ejemplo:
-"wallpaper_ref_1234567894500000COPprod_integrity_Z5mMke9x0k8gpErbDqwrJXMqsI6SFli6"
+"disef_order_1234567894500000COPprod_integrity_Z5mMke9x0k8gpErbDqwrJXMqsI6SFli6"
 
 2. Generar SHA256 del string concatenado:
 
