@@ -1,4 +1,4 @@
-# Robots.txt para SOYDANI
+# Robots.txt para DISEF
 # Permite el rastreo de todos los motores de búsqueda
 
 User-agent: *
@@ -14,30 +14,13 @@ Disallow: /*.json$
 Disallow: /checkout/processing
 Disallow: /payment-processing
 
-# Permitir específicamente páginas importantes
-Allow: /iphone
-Allow: /mac
-Allow: /ipad
-Allow: /apple-watch
-Allow: /accesorios
-Allow: /checkout
-Allow: /terms
-
-# Crawl-delay para ser amigable con los servidores
-Crawl-delay: 1
-
 # Sitemap
-Sitemap: https://www.mistorepro.com/sitemap.xml
+Sitemap: https://www.disef.com.co/sitemap.xml
 
-# Motores de búsqueda específicos
+# Googlebot
 User-agent: Googlebot
 Allow: /
-Crawl-delay: 0
 
+# Bingbot
 User-agent: Bingbot
 Allow: /
-Crawl-delay: 1
-
-User-agent: Slurp
-Allow: /
-Crawl-delay: 1

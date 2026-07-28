@@ -313,6 +313,9 @@ import ProductQuickViewModal from '@/components/ProductQuickViewModal.vue'
 import { useProductQuickView } from '@/composables/useProductQuickView'
 import { useQuotation } from '@/composables/useQuotation'
 import { useCategories } from '@/composables/useCategories'
+import { useSeo } from '@/composables/useSeo'
+
+useSeo()
 
 const isLoggedIn = ref(false)
 const username = ref('')
@@ -331,7 +334,7 @@ const currentRoute = useRoute()
 const isAdmin = computed(() => authService.isAdmin())
 const isCategoryPage = computed(() => {
   const path = currentRoute.path
-  return path === '/productos' || (path !== '/' && path !== '/login' && path !== '/servicios' && path !== '/contacto' && !path.startsWith('/admin') && !path.startsWith('/payment') && !path.startsWith('/ofertas') && !path.startsWith('/terms') && !path.startsWith('/test'))
+  return path === '/productos' || (path !== '/' && path !== '/login' && path !== '/servicios' && path !== '/contacto' && !path.startsWith('/admin') && !path.startsWith('/payment') && !path.startsWith('/terms') && !path.startsWith('/test'))
 })
 const showHeaderSearch = computed(() => !currentRoute.path.startsWith('/admin') && currentRoute.path !== '/login')
 const showHeader = computed(() => !currentRoute.path.startsWith('/admin'))

@@ -22,10 +22,27 @@ export interface Product {
   originalPrice?: number
 }
 
+const CART_KEY = 'disef_cart'
+const LEGACY_CART_KEY = 'appstorepro_cart'
+
+// Migrar carrito desde clave heredada a clave actual
+const migrateCart = (): void => {
+  if (typeof window === 'undefined') return
+  const legacy = localStorage.getItem(LEGACY_CART_KEY)
+  if (legacy) {
+    const current = localStorage.getItem(CART_KEY)
+    if (!current) {
+      localStorage.setItem(CART_KEY, legacy)
+    }
+    localStorage.removeItem(LEGACY_CART_KEY)
+  }
+}
+
 // Función para cargar el carrito desde localStorage
 const loadCartFromStorage = (): CartItem[] => {
   try {
-    const storedCart = localStorage.getItem('appstorepro_cart')
+    migrateCart()
+    const storedCart = localStorage.getItem(CART_KEY)
     return storedCart ? JSON.parse(storedCart) : []
   } catch (error) {
     console.error('Error al cargar el carrito desde localStorage:', error)
@@ -36,7 +53,7 @@ const loadCartFromStorage = (): CartItem[] => {
 // Función para guardar el carrito en localStorage
 const saveCartToStorage = (items: CartItem[]) => {
   try {
-    localStorage.setItem('appstorepro_cart', JSON.stringify(items))
+    localStorage.setItem(CART_KEY, JSON.stringify(items))
   } catch (error) {
     console.error('Error al guardar el carrito en localStorage:', error)
   }

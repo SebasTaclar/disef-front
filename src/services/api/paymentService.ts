@@ -2,16 +2,6 @@ import { apiClient } from './apiConfig'
 import type { ApiResponse } from './apiConfig'
 
 // Tipos para el sistema de pagos
-export interface CreatePaymentRequest {
-  wallpaperNumbers: number[]
-  buyerEmail: string
-  buyerName: string
-  buyerIdentificationNumber: string
-  buyerContactNumber: string
-  amount: number
-}
-
-// Nuevo tipo para pagos de productos del checkout
 export interface CreateProductPaymentRequest {
   buyerEmail: string
   buyerName: string
@@ -72,43 +62,6 @@ export interface GetPurchasesResponse {
   purchases: Purchase[]
 }
 
-
-export interface PaymentResponse {
-  message: string
-  purchase: {
-    id: string
-    wallpaperNumbers: number[]
-    amount: number
-    currency: string
-    status: string
-  }
-  payment: {
-    preferenceId: string
-    paymentUrl: string
-    externalReference: string
-  }
-}
-
-export interface WompiPaymentResponse {
-  message: string
-  purchase: {
-    id: string
-    wallpaperNumbers: number[]
-    amount: number
-    currency: string
-    status: string
-    provider: string
-  }
-  payment: {
-    reference: string
-    publicKey: string
-    signature: string
-    amountInCents: number
-    currency: string
-    checkoutUrl: string // URL del Web Checkout para redirección
-  }
-}
-
 export class PaymentService {
   /**
    * Crear un nuevo pago para productos del checkout
@@ -126,34 +79,6 @@ export class PaymentService {
   }
 
   /**
-   * Crear un nuevo pago para un wallpaper
-   */
-  async createPayment(request: CreatePaymentRequest): Promise<ApiResponse<PaymentResponse>> {
-    try {
-      const response = await apiClient.post<PaymentResponse>('/payment/create', request)
-      return response
-    } catch (error) {
-      console.error('Error creating payment:', error)
-      throw error
-    }
-  }
-
-  /**
-   * Crear un nuevo pago con Wompi
-   */
-  async createWompiPayment(
-    request: CreatePaymentRequest,
-  ): Promise<ApiResponse<WompiPaymentResponse>> {
-    try {
-      const response = await apiClient.post<WompiPaymentResponse>('/wompi/payments', request)
-      return response
-    } catch (error) {
-      console.error('Error creating Wompi payment:', error)
-      throw error
-    }
-  }
-
-  /**
    * Obtener todas las compras de un usuario por email
    */
   async getPurchasesByEmail(email: string): Promise<ApiResponse<GetPurchasesResponse>> {
@@ -163,7 +88,7 @@ export class PaymentService {
       )
       return response
     } catch (error) {
-      console.error('Error getting purchases:', error)
+      console.error('Error getting purchases by email:', error)
       throw error
     }
   }
@@ -178,27 +103,6 @@ export class PaymentService {
     } catch (error) {
       console.error('Error getting all purchases:', error)
       throw error
-    }
-  }
-
-  /**
-   * Verificar si un usuario ya compró un producto específico
-   * @deprecated - Método legacy de wallpapers, adaptar para productos si es necesario
-   */
-  async hasUserPurchasedProduct(email: string, productName: string): Promise<boolean> {
-    try {
-      const response = await this.getPurchasesByEmail(email)
-      if (response.success && response.data) {
-        return response.data.purchases.some(
-          (purchase) =>
-            purchase.items?.some((item) => item.productName === productName) &&
-            (purchase.status === 'APPROVED' || purchase.status === 'COMPLETED'),
-        )
-      }
-      return false
-    } catch (error) {
-      console.error('Error checking product purchase:', error)
-      return false
     }
   }
 

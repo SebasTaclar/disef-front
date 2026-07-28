@@ -369,7 +369,7 @@
                       </div>
                       <div class="prod-info">
                         <span class="prod-name">{{ product.name }}</span>
-                        <span class="prod-desc">{{ product.description || 'Sin descripción' }}</span>
+                        <span class="prod-desc" v-html="product.description || 'Sin descripción'"></span>
                       </div>
                     </div>
                   </td>
@@ -958,7 +958,13 @@
             </div>
             <div class="form-group">
               <label>Descripción</label>
-              <textarea v-model="productForm.description" class="form-input" rows="3" placeholder="Describe las características principales del producto"></textarea>
+              <div class="format-toolbar">
+                <button type="button" class="format-btn" :class="{ 'format-btn--active': activeFormats.bold }" @click="applyBold" title="Negrilla (B)"><strong>B</strong></button>
+                <button type="button" class="format-btn" :class="{ 'format-btn--active': activeFormats.italic }" @click="applyItalic" title="Cursiva (I)"><em>I</em></button>
+                <button type="button" class="format-btn" :class="{ 'format-btn--active': activeFormats.underline }" @click="applyUnderline" title="Subrayado (U)"><u>U</u></button>
+                <button type="button" class="format-btn format-btn--remove" @click="removeFormatting" title="Quitar formato">Tx</button>
+              </div>
+              <textarea ref="descriptionTextarea" v-model="productForm.description" class="form-input textarea-autoresize" rows="3" placeholder="Describe las características principales del producto" @input="autoResize($event)"></textarea>
             </div>
             <div class="form-group">
               <label>Marca</label>
@@ -997,7 +1003,7 @@
               <label>SKU</label>
               <input v-model="productForm.sku" type="text" class="form-input" placeholder="Ej: PINZ-001" />
             </div>
-            <div class="form-group">
+            <div class="form-group" style="display: none;">
               <label>Tipo de compra</label>
               <div class="material-tags">
                 <button type="button" v-for="option in ['Con descuento', 'Precio normal']" :key="option" class="material-tag" :class="{ selected: isMaterialSelected(option) }" @click="toggleProductMaterial(option)">
@@ -1156,6 +1162,7 @@ import type { Brand, CreateBrandRequest } from '@/types/BrandType'
 import { paymentService } from '@/services/api/paymentService'
 import type { Purchase, ProductPaymentItem } from '@/services/api/paymentService'
 import { authService } from '@/services/api/authService'
+import { useTextFormatter } from '@/composables/useTextFormatter'
 
 interface Sale {
   id: string
@@ -1426,6 +1433,46 @@ const productForm = ref({
   brandId: undefined as number | undefined
 })
 
+const descriptionTextarea = ref<HTMLTextAreaElement | null>(null)
+const descriptionText = computed({
+  get: () => productForm.value.description,
+  set: (val: string) => { productForm.value.description = val },
+})
+const { applyBold, applyItalic, applyUnderline, removeFormatting, activeFormats, bindEvents, unbindEvents } = useTextFormatter({
+  textareaRef: descriptionTextarea,
+  text: descriptionText,
+})
+
+function autoResize(e: Event) {
+  const el = e.target as HTMLTextAreaElement
+  el.style.height = 'auto'
+  el.style.height = el.scrollHeight + 'px'
+}
+
+function resizeDescription() {
+  requestAnimationFrame(() => {
+    if (descriptionTextarea.value) {
+      descriptionTextarea.value.style.height = 'auto'
+      descriptionTextarea.value.style.height = descriptionTextarea.value.scrollHeight + 'px'
+    }
+  })
+}
+
+watch(descriptionTextarea, (el) => {
+  if (el) {
+    bindEvents()
+    resizeDescription()
+  }
+})
+
+watch(descriptionText, () => {
+  resizeDescription()
+})
+
+onBeforeUnmount(() => {
+  unbindEvents()
+})
+
 const getPreviewUrl = (url: string) => url || ''
 
 const materialOptions = ['Esmeralda', 'Oro', 'Plata']
@@ -1536,7 +1583,7 @@ const filteredSales = computed(() => {
 })
 
 const getColorHex = (colorName: string): string => {
-  const colorMap: Record<string, string> = { 'esmeralda': '#10b981', 'plata': '#c0c0c0', 'silver': '#c0c0c0', 'azul': '#1976d2', 'negro': '#000000', 'blanco': '#ffffff', 'oro': '#ffd700', 'gold': '#ffd700', 'rosa': '#ff69b4', 'amarillo': '#ffeb3b', 'verde': '#4caf50', 'púrpura': '#9c27b0' }
+  const colorMap: Record<string, string> = { 'azul': '#1976d2', 'negro': '#000000', 'blanco': '#ffffff', 'rosa': '#ff69b4', 'amarillo': '#ffeb3b', 'verde': '#4caf50', 'púrpura': '#9c27b0' }
   return colorMap[colorName.toLowerCase().trim()] || '#9e9e9e'
 }
 
@@ -1563,8 +1610,8 @@ const getBrandNameById = (brandId?: number): string => {
 const getPurchaseType = (product: Product): string => {
   if (!product.colors || product.colors.length === 0) return ''
   const val = normalizeString(product.colors[0])
-  if (val === 'con descuento' || val === 'esmeralda') return 'Con descuento'
-  if (val === 'precio normal' || val === 'oro' || val === 'plata') return 'Precio normal'
+  if (val === 'con descuento') return 'Con descuento'
+  if (val === 'precio normal') return 'Precio normal'
   return product.colors[0]
 }
 const getSaleStatusText = (status: string) => ({ 'completed': 'Completada', 'pending': 'Pendiente', 'cancelled': 'Cancelada' }[status] || status)
@@ -3312,6 +3359,50 @@ const openWhatsApp = (quote: { phone: string; name: string }) => {
 }
 .form-input:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(244,180,0,0.1); }
 .form-input::placeholder { color: var(--c-gray-light); }
+
+.textarea-autoresize {
+  resize: none;
+  overflow-y: hidden;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+.format-toolbar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.format-btn {
+  width: 32px;
+  height: 30px;
+  border: 1px solid var(--c-border);
+  border-radius: 6px;
+  background: var(--c-white);
+  color: var(--c-black);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+.format-btn:hover {
+  background: #f3f4f6;
+  border-color: #bbb;
+}
+.format-btn--active {
+  background: #1a1a1a;
+  color: #ffffff;
+  border-color: #1a1a1a;
+}
+.format-btn--active:hover {
+  background: #333;
+}
+.format-btn--remove {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+}
 
 .price-input { position: relative; display: flex; align-items: center; }
 .currency { position: absolute; left: 14px; font-weight: 600; color: var(--c-gray); font-size: 0.9rem; z-index: 1; }
