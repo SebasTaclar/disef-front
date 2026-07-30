@@ -1551,7 +1551,7 @@ const filteredProducts = computed(() => {
   }
   if (!searchProducts.value.trim()) return baseList
   const q = searchProducts.value.toLowerCase().trim()
-  return baseList.filter(p => p.name.toLowerCase().includes(q) || p.description?.toLowerCase().includes(q))
+  return baseList.filter(p => p.name.toLowerCase().includes(q) || p.description?.toLowerCase().includes(q) || p.sku?.toLowerCase().includes(q))
 })
 
 const totalProductPages = computed(() => Math.max(1, Math.ceil(filteredProducts.value.length / productsPerPage)))
@@ -1699,13 +1699,7 @@ const saveProduct = async () => {
       if (!confirm(`¿Actualizar producto "${editingProduct.value.name}"?`)) return
       await updateProduct(editingProduct.value.id, payload)
     } else {
-      const created = await addProduct(payload)
-      if (created && (payload.brandId || payload.sku)) {
-        const updateData: Record<string, unknown> = {}
-        if (payload.brandId) updateData.brandId = payload.brandId
-        if (payload.sku) updateData.sku = payload.sku
-        await updateProduct(created.id, updateData as any)
-      }
+      await addProduct(payload)
     }
     await loadProducts()
     closeProductForm()

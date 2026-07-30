@@ -81,6 +81,8 @@
             </div>
             <div class="result-info">
               <div class="result-name">{{ product.name }}</div>
+              <div v-if="product.sku" class="result-sku">SKU: {{ product.sku }}</div>
+              <div v-if="product.brand" class="result-brand">{{ product.brand }}</div>
               <div class="result-category">{{ categoryNameById(product.category).toUpperCase() }}</div>
             </div>
           </button>
@@ -160,7 +162,9 @@ const filteredProducts = computed(() => {
     const description = normalizeText(String(p.description || ''))
     const catName = normalizeText(categoryNameById(String(p.category || '')))
 
-    if (name.includes(q) || description.includes(q) || catName.includes(q)) {
+    const sku = normalizeText(String(p.sku || ''))
+    const brand = normalizeText(String(p.brand || ''))
+    if (name.includes(q) || description.includes(q) || catName.includes(q) || sku.includes(q) || brand.includes(q)) {
       results.push(p)
       if (results.length >= limit) break
     }
@@ -403,6 +407,8 @@ onBeforeUnmount(() => {
 
 .search-results {
   min-height: 120px;
+  max-height: 60vh;
+  overflow-y: auto;
 }
 
 .search-state {
@@ -465,6 +471,19 @@ onBeforeUnmount(() => {
   font-size: 0.78rem;
   color: var(--app-text-muted);
   letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.result-sku {
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+  letter-spacing: 0.03em;
+  margin-top: 2px;
+}
+
+.result-brand {
+  font-size: 0.8rem;
+  color: var(--app-text-secondary);
   margin-top: 2px;
 }
 
